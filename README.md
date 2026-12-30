@@ -2,9 +2,11 @@
 
 高校规章制度检索与问答系统。以芜湖学院公开资料为例，支持查询条款、回到引用片段、追问和反馈，管理员可维护版本、权限与评测集。独立项目，非校方服务。实际办事以学校主管部门的现行文件为准。
 
-**[下载毕业设计全套资料（ZIP，29.1 MiB）](https://github.com/chisato2233/CampusFolio/releases/download/graduation-2026-12-30/CampusFolio-Graduation-2026-12-30.zip)** · [查看发布说明](https://github.com/chisato2233/CampusFolio/releases/tag/graduation-2026-12-30)
+**[下载毕业设计全套资料（ZIP，第二版）](https://github.com/chisato2233/CampusFolio/releases/download/graduation-2026-12-30-v2/CampusFolio-Graduation-2026-12-30-v2.zip)** · [查看发布说明](https://github.com/chisato2233/CampusFolio/releases/tag/graduation-2026-12-30-v2)
 
-资料包包含论文初稿、开题报告草稿、使用手册、实验记录、答辩材料、源码和 Windows 免安装程序。完整解压后打开 `章阅-CampusFolio/00-资料导航.html`。包内程序和截图保留了整理资料时的界面。体验下图的新版无限环动画，请按[快速开始](#快速开始)运行 `main` 分支。
+完整解压后，打开 `章阅-CampusFolio/00-资料导航.html` 查阅论文初稿、开题报告草稿、使用手册、实验记录、答辩材料和 15 张界面截图。第二版已同步无限环首页、登录与注册界面、源码和文档插图。
+
+在 Windows x64 上，双击 `章阅-CampusFolio/01-免安装程序/CampusFolio/CampusFolio.exe` 并保留服务窗口。浏览器未自动打开时，访问 [本机首页](http://127.0.0.1:8765)。体验公开资料问答无需配置模型密钥。
 
 ![首页的立体无限环](docs/home.png)
 
@@ -37,7 +39,7 @@ Set-Location ..
 Linux / macOS 可将前两条改为 `python3.12 -m venv .venv`、`.venv/bin/python -m pip install -r requirements.txt`，在 ui 目录执行 `npm ci && npm run build`，回到项目根目录执行 `.venv/bin/python run.py`。
 
 1. 在本机打开 [127.0.0.1:8765](http://127.0.0.1:8765)。访客可以直接查公开资料。首次使用点击右上角「初始化管理员」，自行设置账号与密码。无内置通用密码。请先在本机完成初始化，再考虑内网部署。
-2. 试问「图书馆可以借多少本书？」，继续问「那可以续借多久？」，点击引文编号，核对资料和原始网页。
+2. 点击「开始聊天」或按 `/`，试问「图书馆可以借多少本书？」，继续问「那可以续借多久？」，点击引文编号，核对资料和原始网页。
 3. 在管理工作台选择「知识库 → 添加资料」。支持 PDF、DOCX、TXT、MD、手工录入和指定学校网站的公开 HTML。仅导入有权使用的材料。网页要先预览再确认，扫描版需自行 OCR。
 4. 默认只做检索和摘录。要启用 DeepSeek，点击管理员头像 → DeepSeek API 配置，输入临时 Key；也可复制 `.env.example` 为 `.env` 后设置 `DEEPSEEK_API_KEY` 并重启。登录后点击输入框的「资料检索」并同意开启。密钥只交给服务端。模型请求计费，问题、追问上下文和公开证据会发送至 DeepSeek。不要输入个人敏感信息。访客、非公开证据或未配置密钥时只摘录，不调用模型。
 5. Ctrl+C 停止。备份前先停止服务，复制整个 `data` 目录。迁移到新版本时保留原有数据。运行目录必须可写。
