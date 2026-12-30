@@ -48,6 +48,12 @@ npm.cmd test
 
 上述命令使用隔离的临时库，模型测试为网络协议模拟。对真实网页的可选跨语料试验请在根目录运行 `python -m benchmark.fulltext --fetch`。该命令读取 15 篇公开的芜湖学院 HTML 文件，提取结果只保留在本机 results 目录。网页变化可能使标注失效。详见 [工程说明](docs/engineering.md) 和 [测试说明](docs/testing.md)。
 
+### 逐题核对实验
+
+在已安装依赖的根目录运行 python -m benchmark.review，打开生成的 results/review.html，离线查看 188 道题。可按资料组筛选、查看误放行与误拒、改变对照分数线，或打开标注对应的学校网页。运行时不连接模型。复现实验的命令与数据边界见[测试说明](docs/testing.md)。
+
+应用默认在融合检索后核对问题里的具体事项和字段。以规则确定后另取的 4 份官网材料为例，20 道正例有 19 道在展示的前三条证据中命中，12 道应拒答问题中正确拒绝 11 道。贷款用途与贷款利率仍有混淆。该实验只评价检索证据，生成内容和真实学生满意度需另测。
+
 ## 构建 Windows 发行包
 
 在 Windows 上按前述步骤建立 .venv 并安装开发依赖，执行 `.\scripts\build_windows.ps1`。输出为 dist 下的 CampusFolio-Windows-x64.zip，含静态资源、说明和依赖许可。解压到独立可写目录运行。打包前请确认 dist/CampusFolio 没有运行数据，脚本会阻止覆盖已存在的 data 或 .env。

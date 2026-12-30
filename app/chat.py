@@ -146,6 +146,9 @@ def ask(data: Question, request: Request, user=Depends(current)):
         context = contextualize(q, previous)
         result = state.cache.get(db, user).search(context)
         refs = result.refs if result.accepted else []
+        refusal = REFUSE
+        if result.missing_detail:
+            refusal = f"现有资料依据不足。{result.reason}。请补充更具体的制度名称，或向主管部门核实。"
         duration = round((perf_counter() - start) * 1000, 3)
     use_ai = (
         data.use_ai
@@ -197,7 +200,7 @@ def ask(data: Question, request: Request, user=Depends(current)):
                 mode = "fallback"
                 answer = ""
         if not answer:
-            answer = evidence_answer(refs) if refs else REFUSE
+            answer = evidence_answer(refs) if refs else refusal
             yield event("replace", text=answer, mode=mode, refs=refs)
         if await request.is_disconnected():
             return

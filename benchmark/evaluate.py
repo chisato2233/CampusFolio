@@ -104,6 +104,7 @@ def run():
                 start = perf_counter_ns()
                 idx.search(item["query"])
                 samples.append((perf_counter_ns() - start) / 1e6)
+        results["timed_strategy"] = "checked"
         results["warm_search_ms"] = {
             "n": len(samples),
             "median": round(statistics.median(samples), 3),

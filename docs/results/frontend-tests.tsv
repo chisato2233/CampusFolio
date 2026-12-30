@@ -1,5 +1,5 @@
 id	file	name	duration_s	result
-U01	flow.test.tsx	guest → ask → source → follow-up → feedback → library	0.413093	pass
-U02	flow.test.tsx	first run → publish text → inspect dashboard → retrieval regression → live question	0.6729577	pass
-U03	stream.test.ts	UTF-8 and JSON messages can straddle network chunks	0.0174271	pass
-U04	stream.test.ts	interruptions must not look like a saved turn	0.0012659	pass
+U01	flow.test.tsx	guest → ask → source → follow-up → feedback → library	0.4027218	pass
+U02	flow.test.tsx	first run → publish text → inspect dashboard → retrieval regression → live question	0.6518745	pass
+U03	stream.test.ts	UTF-8 and JSON messages can straddle network chunks	0.0174364	pass
+U04	stream.test.ts	interruptions must not look like a saved turn	0.0014434	pass

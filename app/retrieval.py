@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from .db import many, today
 from .features import FEATURE_REVISION, WORD, canon, normalize, normfeatures, tokens
 from .library import catalog
+from .qualifiers import check_references
 
 NOISE = re.compile(
     r"部分|要写|有什么后果|出示什么凭证|请问一下|请问|麻烦|帮忙|能不能告诉我|告诉我|芜湖学院|我们学校|本校|学校|"
@@ -94,6 +95,7 @@ class Result:
     refs: list
     accepted: bool
     reason: str
+    missing_detail: bool = False
 
 
 class Index:
@@ -130,7 +132,11 @@ class Index:
         size = math.sqrt(sum(a * a for a in x.values())) or 1
         return {t: w / size for t, w in x.items()}
 
-    def search(self, q, method="hybrid", limit=4):
+    def search(self, q, method="checked", limit=4):
+        # "hybrid" is the unguarded study control, "checked" is the application default.
+        verify = method == "checked"
+        if verify:
+            method = "hybrid"
         question = q.split(" / ")[-1]
         if not self.rows or not clean(q) or INJECTION.search(q):
             return Result([], False, "未找到适用的制度依据")
@@ -195,6 +201,12 @@ class Index:
             refs.append(
                 dict(self.rows[i], score=round(score, 4), cosine=round(c, 4), bm25=round(bm, 3))
             )
+        if good and refs and verify:
+            filtered, reason = check_references(question, refs)
+            if reason:
+                # Preserve internal ranking for diagnostics. Never display rejected evidence.
+                return Result(refs, False, reason, missing_detail=True)
+            refs = filtered
         return Result(refs, good and bool(refs), "" if good else "当前资料不足以回答这个问题")
 
 

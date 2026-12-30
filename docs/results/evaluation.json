@@ -81,10 +81,11 @@
       "rejected": 15
     }
   },
+  "timed_strategy": "checked",
   "warm_search_ms": {
     "n": 340,
-    "median": 0.774,
-    "p95": 1.23,
-    "mean": 0.783
+    "median": 0.823,
+    "p95": 1.328,
+    "mean": 0.831
   }
 }
