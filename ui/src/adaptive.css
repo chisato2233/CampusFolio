@@ -1,150 +1,183 @@
-@media (min-width: 901px) {
-  .sidebar {
-    animation: appear 0.32s ease-out;
+/* Keep section switching and history within reach on compact screens. */
+@media (max-width: 1310px) {
+  .mast .brand span,
+  .start-chat span {
+    display: none;
   }
-}
-@media (max-width: 1150px) {
-  .sidebar {
-    width: 238px;
-    padding-inline: 12px;
-    margin-left: 12px;
+  .line.start-chat {
+    width: 43px;
+    padding-inline: 0;
   }
-  .brand span {
-    font-size: 11px;
+  .sections button {
+    padding-inline: 14px;
   }
   header {
-    padding: 0 20px;
+    padding-inline: 26px;
   }
-  .suggestions button {
-    padding-inline: 13px;
+  .utilities {
+    gap: 9px;
+  }
+  .header-user {
+    max-width: 126px;
+  }
+}
+@media (max-width: 1060px) {
+  header {
+    padding-inline: 18px;
+    gap: 12px;
+    grid-template-columns: auto 1fr auto;
+  }
+  .sections {
+    justify-self: center;
+  }
+  .sections button {
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 930px) {
+  header {
+    display: flex;
+    justify-content: space-between;
+    height: 76px;
+  }
+  .sections {
+    display: none;
+  }
+  .mobile {
+    display: inline-flex;
+  }
+  .mast {
     gap: 10px;
   }
-  .welcome,
-  .thread-inner,
-  .dock {
-    width: min(780px, calc(100% - 54px));
+  .mast .brand span {
+    display: inline;
+  }
+  .mast .mobile {
+    width: 40px;
+    height: 40px;
+    color: var(--ink);
+  }
+  .mast .mobile svg {
+    width: 21px;
+    height: 21px;
+  }
+  .suggestions {
+    gap: 11px;
+  }
+  .suggestions button {
+    padding: 16px 14px;
   }
 }
-@media (max-height: 830px) and (min-width: 701px) {
+@media (max-height: 840px) and (min-width: 761px) {
   header {
-    height: 64px;
+    height: 78px;
   }
   .welcome {
-    padding-bottom: 19px;
+    padding-bottom: 17px;
   }
-  .folio {
-    width: clamp(236px, 38vh, 330px);
+  .sculpture {
+    width: clamp(265px, 47dvh, 400px);
     margin-bottom: 1px;
   }
   .welcome h1 {
-    font-size: 35px;
+    font-size: 37px;
   }
   .welcome .composer {
-    padding: 16px 16px 12px 20px;
+    padding: 17px 17px 13px 20px;
   }
   .welcome .composer textarea {
-    min-height: 41px;
+    min-height: 40px;
   }
   .lead {
-    margin: 7px 0 23px;
+    margin: 6px 0 24px;
   }
   .ideas {
-    margin-top: 22px;
+    margin-top: 21px;
   }
   .ideabar {
     margin-bottom: 9px;
   }
   .suggestions button {
-    padding: 12px 14px;
+    padding-block: 15px;
+    gap: 10px;
   }
   .footnote {
-    padding: 11px 5px 15px;
+    padding: 10px 5px 16px;
   }
 }
-@media (max-height: 675px) and (min-width: 701px) {
-  .folio {
-    width: 216px;
+@media (max-height: 748px) and (min-width: 761px) {
+  .sculpture {
+    width: clamp(232px, 43dvh, 318px);
   }
   .welcome {
     padding-bottom: 5px;
   }
   .welcome h1 {
-    font-size: 30px;
+    font-size: 31px;
   }
   .ideas {
     margin-top: 14px;
   }
   .lead {
-    margin: 5px 0 15px;
+    margin-bottom: 18px;
+  }
+  .suggestions button {
+    padding-block: 12px;
   }
 }
-@media (max-width: 900px) {
-  .sidebar {
-    width: min(300px, 88%);
-    margin: 8px 0 8px 8px;
-    background: linear-gradient(160deg, #ffffffed, #f0effff2);
-    padding: 0 15px max(14px, env(safe-area-inset-bottom));
-    border-radius: 21px;
-    transition:
-      transform 0.31s var(--ease),
-      visibility 0s linear 0.31s;
-  }
-  .menu-open .sidebar {
-    transition-delay: 0s;
-  }
+@media (max-width: 760px) {
   header {
-    height: 64px;
-    padding: 0 16px;
-    gap: 9px;
+    padding-inline: 14px;
+    gap: 5px;
+    height: calc(68px + env(safe-area-inset-top));
   }
-  .rowtools {
-    background: none;
-  }
-  .brand span {
-    font-size: 13px;
-  }
-  .mobile-new {
-    color: var(--ink);
-  }
-}
-@media (max-width: 700px) {
-  header {
-    height: 59px;
-    padding: 0 11px;
+  .mast {
     gap: 6px;
   }
-  .school {
-    white-space: nowrap;
+  .mast .brand {
+    gap: 6px;
+  }
+  .mast .brand img {
+    width: 31px;
+    height: 31px;
+  }
+  .mast .brand b {
+    font-size: 19px;
+  }
+  .utilities {
+    gap: 8px;
   }
   .preferences {
     padding: 2px;
   }
   .preferences .icon {
-    height: 28px;
-    min-height: 28px;
-    width: 28px;
+    height: 33px;
+    width: 33px;
+    min-height: 33px;
   }
-  .preferences svg {
-    width: 15px;
-    height: 15px;
+  .utilities svg {
+    width: 16px;
+    height: 16px;
   }
   .line.account-top,
-  .header-user {
+  .header-user,
+  .line.start-chat {
     font-size: 13px;
     gap: 5px;
-    min-height: 34px;
-    white-space: nowrap;
-  }
-  .line.account-top {
+    min-height: 39px;
     padding: 6px 12px;
   }
+  .line.start-chat {
+    width: 39px;
+    padding: 0;
+  }
   .header-user {
-    max-width: 108px;
-    padding: 3px 7px 3px 3px;
+    max-width: 114px;
+    padding: 3px 10px 3px 4px;
   }
   .header-user i {
-    height: 26px;
-    width: 26px;
+    height: 29px;
+    width: 29px;
   }
   .header-user > svg {
     display: none;
@@ -154,24 +187,24 @@
   .dock {
     width: calc(100% - 36px);
   }
-  .folio {
-    width: min(90%, 36dvh, 330px);
-    margin: 0 auto 6px;
+  .sculpture {
+    width: min(100%, 39dvh, 404px);
+    margin: 0 auto;
   }
   .welcome {
-    padding: 8px 0 22px;
+    padding: 0 0 20px;
   }
   .welcome h1 {
-    font-size: clamp(26px, 7.1vw, 32px);
+    font-size: clamp(27px, 7.5vw, 34px);
   }
   .lead {
+    margin: 8px 0 24px;
     font-size: 13px;
     letter-spacing: 0;
-    margin: 8px 0 23px;
   }
   .composer {
-    padding: 16px 14px 12px;
-    border-radius: 21px;
+    padding: 16px 14px 13px;
+    border-radius: 24px;
   }
   .composer textarea {
     min-height: 52px;
@@ -179,41 +212,50 @@
   }
   .controls {
     margin-top: 7px;
+    gap: 6px;
   }
   .send {
-    height: 39px;
-    width: 39px;
-    border-radius: 13px;
+    height: 41px;
+    width: 41px;
+  }
+  .model {
+    font-size: 12px;
+    gap: 6px;
+    padding: 8px 11px;
   }
   .shortcut {
     display: none;
   }
   .ideas {
-    margin-top: 24px;
+    margin-top: 21px;
   }
   .ideabar {
     margin: 0 2px 9px;
     font-size: 14px;
   }
-  .ideabar button {
-    font-size: 13px;
-  }
   .suggestions {
-    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
   }
   .suggestions button {
-    padding: 13px 12px;
-    border-radius: 15px;
+    padding: 14px;
+    gap: 10px;
+    border-radius: 18px;
   }
   .suggestions button b {
     font-size: 14px;
+    line-height: 1.55;
   }
-  .suggestions small {
-    left: 48px;
-    top: 17px;
+  .subject {
+    font-size: 12px;
+    gap: 7px;
+  }
+  .subject svg {
+    width: 17px;
+    height: 17px;
   }
   .footnote {
-    padding: 12px 6px max(14px, env(safe-area-inset-bottom));
+    padding: 12px 6px max(16px, env(safe-area-inset-bottom));
     font-size: 11px;
   }
   .answer {
@@ -237,78 +279,198 @@
     padding-block: 8px max(10px, env(safe-area-inset-bottom));
   }
   .toast {
-    bottom: max(58px, env(safe-area-inset-bottom));
+    bottom: auto;
+    top: calc(66px + env(safe-area-inset-top));
   }
 }
-@media (max-width: 380px) {
-  header {
-    padding-inline: 6px;
-    gap: 3px;
-  }
-  .mobile-new {
+@media (max-width: 600px) {
+  .mast .brand span {
     display: none;
   }
-  .line.account-top {
-    padding: 6px 10px;
+  .mast .mobile {
+    margin-left: -6px;
   }
+}
+@media (max-width: 410px) {
+  header {
+    padding-inline: 11px;
+  }
+  .mast {
+    gap: 3px;
+  }
+  .mast .brand {
+    gap: 4px;
+  }
+  .utilities {
+    gap: 6px;
+  }
+  .line.account-top {
+    padding-inline: 10px;
+  }
+  .shell:not(.home) .mast .brand b {
+    display: none;
+  }
+  .sidebar .brand span {
+    font-size: 12px;
+  }
+}
+@media (max-width: 375px) {
   .welcome,
   .thread-inner,
   .dock {
     width: calc(100% - 28px);
   }
-  .lead {
+  .lead,
+  .capacity {
     font-size: 12px;
   }
   .suggestions button {
-    padding: 10px 9px;
+    padding: 12px;
   }
   .suggestions button b {
     font-size: 13px;
   }
-  .suggestions small {
-    left: 43px;
-    top: 14px;
-  }
-  .footnote:before {
+  .header-user span,
+  .line.account-top svg {
     display: none;
   }
-}
-@media (max-width: 700px) and (max-height: 740px) {
-  .folio {
-    width: 215px;
-    margin-bottom: 3px;
+  .header-user {
+    padding: 4px;
   }
-  .welcome {
-    padding: 3px 0 13px;
+  .shell:not(.home) .line.start-chat {
+    width: 33px;
+    min-height: 33px;
+  }
+}
+@media (max-width: 350px) {
+  .mast .brand b,
+  .shell:not(.home) .home-link,
+  .sidebar .brand span {
+    display: none;
+  }
+  .capacity {
+    font-size: 11px;
+    margin-right: 0;
   }
   .lead {
-    margin: 6px 0 18px;
+    max-width: 23em;
+    text-wrap: balance;
+  }
+}
+@media (max-width: 760px) and (max-height: 760px) {
+  .sculpture {
+    width: min(95%, 33dvh);
+  }
+  .welcome {
+    padding: 0 0 10px;
+  }
+  .lead {
+    margin: 6px 0 19px;
   }
   .ideas {
-    margin-top: 16px;
+    margin-top: 15px;
   }
   .composer textarea {
     min-height: 44px;
   }
   .suggestions button {
-    padding-block: 9px;
+    padding-block: 11px;
+    gap: 8px;
   }
-  .suggestions small {
-    top: 13px;
+  .footnote {
+    padding-block: 8px max(12px, env(safe-area-inset-bottom));
   }
-  .suggestions i {
+}
+@media (max-width: 760px) and (max-height: 710px) {
+  header {
+    height: calc(58px + env(safe-area-inset-top));
+  }
+  .welcome {
+    padding-bottom: 3px;
+  }
+  .lead {
+    margin: 4px 0 16px;
+  }
+  .ideas {
+    margin-top: 10px;
+  }
+  .ideabar {
     margin-bottom: 5px;
+  }
+  .composer {
+    padding-block: 12px 10px;
+  }
+}
+@media (min-width: 520px) and (max-height: 500px) {
+  header {
+    height: calc(60px + env(safe-area-inset-top));
+  }
+  .welcome {
+    display: grid;
+    grid-template-columns: 33% minmax(0, 1fr);
+    width: min(760px, calc(100% - 48px));
+    padding-bottom: 0;
+  }
+  .sculpture {
+    grid-row: 1 / 3;
+    width: min(100%, 188px);
+    margin: 0 auto;
+  }
+  .orbit {
+    width: 120%;
+  }
+  .welcome h1 {
+    font-size: clamp(22px, 3.6vw, 29px);
+    align-self: end;
+  }
+  .welcome .lead {
+    align-self: start;
+    font-size: clamp(12px, 1.75vw, 14px);
+    margin: 3px 0 0;
+  }
+  .welcome :is(.composer, .ideas, .browse) {
+    grid-column: 1 / -1;
+    margin-top: 10px;
+  }
+  .welcome .composer {
+    padding: 12px 14px 10px 16px;
+  }
+  .welcome .composer textarea {
+    min-height: 30px;
+  }
+  .welcome .controls {
+    margin-top: 5px;
+  }
+  .welcome .ideabar {
+    margin-bottom: 6px;
   }
 }
 @media (pointer: coarse) {
+  main {
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  }
+  .sidebar {
+    left: max(12px, env(safe-area-inset-left));
+  }
   .shortcut {
     display: none;
+  }
+  .pagination button {
+    padding-inline: 8px;
+    min-height: 34px;
+  }
+  .refresh {
+    min-height: 34px;
+  }
+  .identity-main .field .icon {
+    width: 38px;
+    height: 38px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   *,
-  *:before,
-  *:after,
+  *::before,
+  *::after,
   dialog::backdrop {
     animation: none !important;
     transition: none !important;
@@ -332,7 +494,12 @@
   select,
   textarea,
   .composer,
-  .answer {
+  .answer,
+  .entry .identity-main {
     border: 1px solid ButtonText;
+  }
+  .auth-switch button.on,
+  .sections button[aria-current] {
+    outline: 2px solid Highlight;
   }
 }

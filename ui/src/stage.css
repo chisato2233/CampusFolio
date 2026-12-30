@@ -1,0 +1,360 @@
+/* Keep all of the first view available to the sculpture. */
+.home-scroll.gallery {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+}
+.gallery .welcome {
+  display: block;
+  position: relative;
+  width: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+  padding: 0;
+  margin: 0;
+}
+.gallery .sculpture,
+.gallery .folio {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  border-radius: 0;
+}
+.gallery .sculpture {
+  display: block;
+  position: absolute;
+  inset: 0;
+}
+.gallery .sculpture::before {
+  inset: 0;
+  mask-image: radial-gradient(ellipse 50% 50%, #000 55%, transparent);
+  background:
+    radial-gradient(ellipse 43% 62% at 25% 53%, #45bee42f, transparent),
+    radial-gradient(ellipse 44% 58% at 76% 46%, #9373eb2e, transparent);
+}
+.gallery .sculpture::after {
+  bottom: -2%;
+  height: 3%;
+  width: 52%;
+  left: 24%;
+  opacity: 0.62;
+}
+.gallery .folio {
+  cursor: grab;
+  touch-action: pinch-zoom;
+  aspect-ratio: auto;
+}
+.gallery button.folio:is(:hover, :active) {
+  transform: none;
+}
+.gallery button.folio:active {
+  cursor: grabbing;
+}
+.gallery button.folio:focus-visible {
+  outline: 2px solid var(--rule);
+  outline-offset: -6px;
+  border-radius: 20px;
+}
+/* Let the reflections grow with the two moving lights. The hit areas of
+   the header and chat controls stay in place throughout the sequence. */
+.gallery .sculpture:has(canvas[data-arriving])::before {
+  animation: pool-light 1.9s ease-out both;
+}
+.gallery .sculpture:has(canvas[data-arriving])::after {
+  animation: pool-light 1.25s 0.46s var(--ease) backwards;
+}
+@keyframes pool-light {
+  from {
+    opacity: 0;
+    transform: scale(0.12);
+  }
+  64% {
+    transform: scale(1.06);
+  }
+}
+main:has(.gallery canvas[data-arriving]) header {
+  animation: glass-arrival 0.66s ease-out both;
+}
+.gallery:has(canvas[data-arriving]) :is(.form-switch, .gesture) {
+  animation: glass-arrival 0.68s 0.23s ease-out backwards;
+}
+@keyframes glass-arrival {
+  from {
+    opacity: 0.18;
+    filter: blur(4px);
+  }
+}
+.gallery:has(canvas[data-arriving]) .launch::before {
+  animation: ring-out 0.84s 0.99s ease-out;
+}
+@keyframes ring-out {
+  20% {
+    border-color: var(--accent);
+    box-shadow: 0 0 22px var(--glow);
+  }
+  64% {
+    opacity: 0;
+    transform: scale(1.15, 1.48);
+  }
+  65% {
+    opacity: 0;
+    transform: none;
+  }
+}
+.stage-menu {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  width: 100%;
+  gap: 12px;
+  padding: clamp(22px, 4dvh, 52px) clamp(20px, 3.4vw, 72px)
+    max(env(safe-area-inset-bottom), clamp(32px, 6dvh, 76px));
+  animation: rise 0.65s 0.12s var(--ease) backwards;
+}
+.launch {
+  position: relative;
+  isolation: isolate;
+  border-radius: 42px;
+  font-weight: 580;
+  line-height: 1;
+  min-height: 62px;
+  padding: 0 24px 0 28px;
+  font-size: 18px;
+  letter-spacing: 0.045em;
+  gap: 13px;
+  background: linear-gradient(118deg, #304e7d, #63559c);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 3px #ffffff6b,
+    0 8px 32px #312e622e;
+  transition:
+    transform 0.32s var(--ease),
+    box-shadow 0.32s;
+}
+.launch::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: inherit;
+  border: 1px solid var(--rule);
+  pointer-events: none;
+  box-shadow: inset 0 0 14px #ffffff13;
+}
+.launch svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2;
+}
+.launch kbd {
+  border-radius: 7px;
+  background: #fff2;
+  font-size: 14px;
+  line-height: 1;
+  padding: 4px 8px;
+  margin-left: 10px;
+}
+.launch:hover {
+  transform: translateY(-3px) scale(1.035);
+}
+[data-theme="night"] .launch {
+  background:
+    radial-gradient(
+      90px at var(--specular-x, 30%) var(--specular-y, 0),
+      #fff9,
+      transparent
+    ),
+    linear-gradient(110deg, #fff1df, #fdf5f3 36%, #ede2ff 77%, #e2defe);
+  color: #1d181e;
+  box-shadow:
+    inset 0 2px 2px white,
+    inset 0 -2px 3px #5238516e,
+    0 0 38px -8px #f1caff45;
+}
+[data-theme="night"] .launch:hover {
+  box-shadow:
+    inset 0 2px 2px white,
+    inset 0 -2px 3px #5238516e,
+    0 0 58px -7px #f4cdff73;
+}
+[data-theme="night"] .launch kbd {
+  color: #4b3a50;
+  border-color: #29143238;
+  background: #25183209;
+}
+.form-switch,
+.gesture,
+.form-label,
+.form-label div {
+  display: flex;
+  align-items: center;
+}
+.form-switch {
+  justify-self: start;
+  gap: 10px;
+}
+.form-switch button,
+.fold-chat {
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  background: var(--frost);
+  box-shadow: var(--inner-light);
+  color: var(--muted);
+}
+.form-switch button:hover,
+.fold-chat:hover {
+  background: var(--glass);
+  color: var(--ink);
+}
+.form-label {
+  flex-direction: column;
+  gap: 7px;
+  min-width: 62px;
+}
+.form-label span {
+  font-size: 14px;
+  line-height: 1.35;
+  letter-spacing: 0.08em;
+  animation: rise 0.32s var(--ease);
+}
+.form-label div {
+  gap: 5px;
+}
+.form-label i {
+  width: 4px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--quiet);
+  opacity: 0.52;
+  transition: width 0.4s var(--ease);
+}
+.form-label i.current {
+  background: var(--ink);
+  opacity: 1;
+  width: 15px;
+}
+.gesture {
+  justify-self: end;
+  gap: 9px;
+  color: var(--muted);
+  font-size: 13px;
+  letter-spacing: 0.05em;
+}
+.gesture svg {
+  width: 16px;
+}
+.fold-chat {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 34px;
+  height: 34px;
+}
+.welcome .composer textarea {
+  padding-right: 40px;
+}
+.asking .sculpture:has(canvas[data-shrinking]) ~ :is(h1, .lead) {
+  visibility: hidden;
+  animation: none;
+}
+.asking .orbit {
+  animation: rise 0.42s 0.22s var(--ease) backwards;
+}
+.asking .welcome .composer {
+  animation: lift-composer 0.64s 0.04s cubic-bezier(0.18, 0.8, 0.22, 1)
+    backwards;
+}
+@keyframes lift-composer {
+  from {
+    opacity: 0;
+    transform: translateY(min(48dvh, 430px)) scale(0.67);
+  }
+  38% {
+    opacity: 1;
+  }
+}
+.asking .welcome .ideas,
+.asking .welcome .browse {
+  animation: rise 0.46s 0.28s var(--ease) backwards;
+}
+@media (pointer: coarse) {
+  .gesture,
+  .launch kbd {
+    display: none;
+  }
+  .launch {
+    padding: 0 32px;
+  }
+}
+@media (max-width: 720px) {
+  .stage-menu {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: clamp(18px, 4dvh, 36px);
+    padding: 8px 12px max(24px, env(safe-area-inset-bottom));
+  }
+  .gesture,
+  .launch kbd {
+    display: none;
+  }
+  .launch {
+    font-size: 17px;
+    min-height: 55px;
+    padding: 0 34px;
+  }
+  .fold-chat {
+    top: 10px;
+    right: 12px;
+  }
+}
+@media (max-height: 500px) {
+  .stage-menu {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 4px;
+    padding: 9px 15px max(12px, env(safe-area-inset-bottom));
+  }
+  .launch {
+    min-height: 43px;
+    font-size: 15px;
+    padding: 0 19px;
+    gap: 8px;
+  }
+  .launch svg {
+    width: 18px;
+  }
+  .form-switch {
+    gap: 2px;
+  }
+  .form-switch button {
+    height: 34px;
+    width: 34px;
+  }
+  .form-label {
+    min-width: 52px;
+  }
+  .form-label span {
+    font-size: 12px;
+  }
+  .gesture,
+  .launch kbd {
+    display: none;
+  }
+}
+@media (max-height: 500px) and (max-width: 430px) {
+  .stage-menu {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-evenly;
+  }
+}
+@media (forced-colors: active) {
+  .launch,
+  .form-switch button,
+  .fold-chat {
+    border: 1px solid ButtonText;
+  }
+}

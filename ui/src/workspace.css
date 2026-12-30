@@ -60,7 +60,7 @@ dialog.reader {
   bottom: 68px;
   left: 50%;
   transform: translateX(-50%);
-  background: #303044;
+  background: #152032da;
   padding: 10px 20px;
   border-radius: 12px;
   box-shadow: var(--shadow);
@@ -148,7 +148,7 @@ pre {
   border: 1px solid #dfdeec;
   border-radius: 10px;
   padding: 0 12px;
-  color: #83869b;
+  color: var(--muted);
   flex: 1;
   min-width: 0;
 }
@@ -161,7 +161,7 @@ pre {
   font-size: 14px;
 }
 .search:focus-within {
-  border-color: #9682e2;
+  border-color: var(--accent);
 }
 .smallsearch {
   flex: none;
@@ -343,95 +343,12 @@ pre {
   gap: 12px;
   font-size: 13px;
 }
-@media (min-width: 901px) {
-  .mini .sidebar {
-    display: none;
-  }
-}
 @media (max-width: 1100px) {
   .page {
     width: calc(100% - 42px);
   }
-  .welcome,
-  .thread-inner,
-  .dock {
-    width: calc(100% - 62px);
-    max-width: 780px;
-  }
-  .hintarrow {
-    display: none;
-  }
-  .suggestions button {
-    gap: 10px;
-    padding: 14px;
-  }
-  .suggestions b {
-    font-size: 14px;
-  }
-}
-@media (max-height: 810px) and (min-width: 701px) {
-  .welcome {
-    padding: 4px 0 20px;
-  }
-  .lead {
-    margin: 6px 0 22px;
-  }
-  .ideas {
-    margin-top: 22px;
-  }
-  .suggestions button {
-    padding: 12px 14px;
-  }
-  .composer {
-    padding: 16px 16px 12px 20px;
-  }
-  .composer textarea {
-    min-height: 39px;
-  }
 }
 @media (max-width: 900px) {
-  .mobile {
-    display: inline-flex;
-  }
-  .desktop {
-    display: none;
-  }
-  .sidebar {
-    position: fixed;
-    z-index: 8;
-    inset: 0 auto 0 0;
-    transform: translateX(-105%);
-    width: min(300px, 87%);
-    transition: transform 0.22s;
-    visibility: hidden;
-  }
-  .menu-open .sidebar {
-    transform: none;
-    visibility: visible;
-  }
-  .scrim {
-    display: block;
-    position: fixed;
-    z-index: 7;
-    inset: 0;
-    background: #28213e52;
-  }
-  header {
-    padding: 0 18px;
-    height: 62px;
-    gap: 8px;
-  }
-  .rowtools {
-    opacity: 1;
-    pointer-events: auto;
-    background: none;
-    padding: 0;
-    position: static;
-  }
-  .chat-list .chatname {
-    flex: 1;
-    min-width: 0;
-  }
   .tabs {
     gap: 10px;
   }
@@ -443,109 +360,8 @@ pre {
   :root {
     font-size: 14px;
   }
-  header {
-    padding: 0 10px;
-    height: 57px;
-    gap: 5px;
-  }
-  .school {
-    font-size: 14px;
-    gap: 6px;
-  }
-  .school svg {
-    display: none;
-  }
-  .crumb {
-    display: none;
-  }
-  .account-top {
-    font-size: 12px;
-    min-height: 30px;
-    gap: 5px;
-    padding: 6px 11px;
-  }
-  .account-top svg {
-    width: 14px;
-    height: 14px;
-  }
-  .header-user {
-    max-width: 120px;
-    padding-right: 6px;
-    font-size: 13px;
-  }
-  .welcome,
-  .thread-inner,
-  .dock,
   .page {
     width: calc(100% - 32px);
-  }
-  .welcome {
-    padding: 10px 0 22px;
-  }
-  .welcome h1 {
-    font-size: 28px;
-  }
-  .lead {
-    margin: 8px 0 26px;
-    font-size: 13px;
-  }
-  .composer {
-    border-radius: 18px;
-    padding: 16px 14px 13px;
-  }
-  .composer textarea {
-    min-height: 52px;
-  }
-  .controls {
-    margin-top: 5px;
-  }
-  .send {
-    width: 38px;
-    height: 38px;
-    border-radius: 13px;
-  }
-  .model {
-    font-size: 12px;
-  }
-  .ideas {
-    margin-top: 26px;
-  }
-  .suggestions {
-    gap: 9px;
-  }
-  .suggestions button {
-    display: block;
-    position: relative;
-    padding: 13px 12px;
-    border-radius: 14px;
-  }
-  .suggestions button b {
-    display: block;
-    font-size: 14px;
-    line-height: 1.55;
-  }
-  .suggestions small {
-    position: absolute;
-    top: 16px;
-    left: 47px;
-    font-size: 12px;
-  }
-  .suggestions i {
-    width: 27px;
-    height: 27px;
-    border-radius: 9px;
-    margin-bottom: 8px;
-  }
-  .suggestions svg {
-    width: 16px;
-    height: 16px;
-  }
-  .ideabar {
-    margin-bottom: 9px;
-  }
-  .footnote {
-    font-size: 11px;
-    padding: 12px 6px max(14px, env(safe-area-inset-bottom));
   }
   .thread-inner {
     padding-top: 15px;
@@ -665,32 +481,5 @@ pre {
   select,
   textarea {
     font-size: 16px;
-  }
-}
-@media (max-width: 380px) {
-  .header-user span {
-    display: none;
-  }
-  .welcome h1 {
-    font-size: 25px;
-  }
-  .lead {
-    font-size: 12px;
-  }
-  .suggestions small {
-    font-size: 11px;
-    left: 43px;
-  }
-  .suggestions button {
-    padding: 12px 9px;
-  }
-  .suggestions button b {
-    font-size: 13px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation: none !important;
-    transition: none !important;
   }
 }

@@ -1,23 +1,44 @@
-/* The same account dialog covers first run, guest sign-in and member settings. */
-.identity.entry {
-  width: 818px;
-  max-height: min(95dvh, 890px);
-  background: #fbfbfff0;
-  border-radius: 27px;
-  overflow-x: hidden;
-}
-.entry .modal-head {
-  position: absolute;
-  right: 14px;
-  top: 13px;
+/* Keep the artwork and reader pass behind the frosted sign-in form. */
+dialog.identity.entry {
+  width: min(1100px, calc(100% - 72px));
+  max-height: calc(100dvh - 32px);
   padding: 0;
   background: transparent;
   border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  overflow: visible;
+}
+dialog.identity.entry::backdrop {
+  background-color: var(--back);
+  background-image:
+    radial-gradient(ellipse 49% 61% at 23% 42%, #e49c6d23, transparent),
+    radial-gradient(ellipse 55% 68% at 54% 49%, #9f5da82a, transparent),
+    radial-gradient(circle, var(--rule) 0.72px, transparent 0.9px);
+  background-size:
+    auto,
+    auto,
+    23px 23px;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.entry .modal-head {
+  position: absolute;
+  top: 20px;
+  right: 21px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 .entry .modal-head .icon {
-  background: var(--glass);
+  border: 1px solid var(--rule);
+  background: var(--field);
   border-radius: 50%;
+  height: 36px;
+  width: 36px;
 }
 .entry .modal-head h2 {
   position: absolute;
@@ -29,81 +50,283 @@
 .entry .modal-body {
   padding: 0;
   display: grid;
-  grid-template-columns: 41% 59%;
-  align-items: stretch;
+  grid-template-columns: minmax(0, 1fr) clamp(420px, 38vw, 468px);
+  align-items: center;
 }
 .identity-art {
   position: relative;
-  padding: 32px 28px 40px;
-  background:
-    radial-gradient(ellipse at 3% 0%, #d6ccff, transparent 58%),
-    radial-gradient(ellipse at 90% 40%, #b7e4ff, transparent 67%),
-    linear-gradient(135deg, #f1efff, #dee4ff 84%, #d5f2ff);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 24px;
-  overflow: hidden;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  min-width: 0;
 }
-.identity-art:before {
+.identity-art .folio {
+  width: 150%;
+  left: -25%;
+  position: absolute;
+  transform: rotate(-13deg);
+  transition: filter 0.36s ease;
+}
+.reader-pass {
+  --rim: linear-gradient(
+    145deg,
+    #fff,
+    #d8f1ff44 34%,
+    #fff9 65%,
+    #e2dbff66 80%,
+    #fffc
+  );
+  width: min(73%, 364px);
+  aspect-ratio: 1.62;
+  padding: clamp(20px, 2vw, 29px);
+  border-radius: 24px;
+  overflow: hidden;
+  transform: perspective(1050px) rotateY(var(--tilt-y, 14deg))
+    rotateX(var(--tilt-x, 6deg)) rotateZ(-9deg) translateX(-5%);
+  transition: transform 0.44s var(--ease);
+  box-shadow:
+    inset 1px 2px 3px #ffffff35,
+    inset 0 -2px 4px #e3f8ff24,
+    0 40px 70px -20px #0409225e;
+  -webkit-backdrop-filter: blur(13px) saturate(150%);
+  backdrop-filter: blur(13px) saturate(150%);
+  background:
+    linear-gradient(125deg, #fff8, transparent 39%, #b8deff40 60%, #fff6 92%),
+    #f1f5ff77;
+  animation: pass-arrive 0.72s var(--ease);
+}
+[data-theme="night"] .reader-pass {
+  background:
+    linear-gradient(
+      123deg,
+      #e5f7ff38,
+      transparent 38%,
+      #b8deff12 59%,
+      #fff2 92%
+    ),
+    #31223752;
+}
+/* Keep the pass legible on compositors that cannot blur layered canvases. */
+@supports (-webkit-backdrop-filter: blur(1px)) or
+  (not (backdrop-filter: blur(1px))) {
+  .reader-pass {
+    background-color: #e6f0ffdc;
+  }
+  [data-theme="night"] .reader-pass {
+    background:
+      radial-gradient(ellipse at 15% 40%, #a96755a8, transparent 64%),
+      radial-gradient(ellipse at 75% 80%, #906fbcaa, transparent 62%),
+      linear-gradient(125deg, #7e6560df, #201922e6 40%, #674e7ee6);
+  }
+  [data-theme="night"] .denied .reader-pass {
+    background: linear-gradient(130deg, #bd7855dd, #332943ef 44%, #9d5b48db);
+  }
+  @media (min-width: 851px) and (min-height: 501px) {
+    .identity-art .folio {
+      mask-image: linear-gradient(to right, black 78%, transparent 88%);
+    }
+  }
+}
+@keyframes pass-arrive {
+  from {
+    transform: perspective(1050px) rotateY(39deg) rotateZ(-16deg)
+      translate(-12%, 6%);
+    opacity: 0;
+  }
+}
+.pass-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.pass-head > svg {
+  width: 29px;
+  height: 29px;
+  stroke-width: 1.35;
+}
+.pass-print {
+  position: absolute;
+  width: 51%;
+  height: 90%;
+  top: 14%;
+  right: -3%;
+  stroke-width: 0.42;
+  opacity: 0.35;
+  transform: rotate(28deg);
+}
+.pass-owner {
+  position: absolute;
+  left: 8%;
+  right: 12%;
+  bottom: 11%;
+}
+.pass-owner small {
+  color: inherit;
+  font-size: 13px;
+  opacity: 0.84;
+  letter-spacing: 0.14em;
+}
+.pass-owner b {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.6;
+  font-size: clamp(18px, 2vw, 26px);
+}
+.pass-stripe {
+  position: absolute;
+  left: 8%;
+  width: 30%;
+  top: 40%;
+  height: 12px;
+  opacity: 0.55;
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 2px,
+    transparent 2px 4px,
+    currentColor 4px 5px,
+    transparent 5px 8px,
+    currentColor 8px 12px,
+    transparent 12px 14px,
+    currentColor 14px 15px,
+    transparent 15px 17px
+  );
+  mask-image: linear-gradient(90deg, #000, transparent);
+}
+.verifying .reader-pass::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(#8b86ce42 0.9px, transparent 1px) 0 0 / 20px 20px;
-  mask-image: linear-gradient(transparent, black 55%, transparent 81%);
+  background: linear-gradient(
+    transparent 0%,
+    #bcfaff4a 34%,
+    #b9fbff 35%,
+    transparent 36%
+  );
+  animation: validate 1.2s ease-in-out infinite;
 }
-.identity-art .folio {
-  width: 123%;
-  margin: 0 -11.5%;
-  align-self: center;
+@keyframes validate {
+  from {
+    transform: translateY(-40%);
+  }
+  to {
+    transform: translateY(68%);
+  }
 }
-.identity-art h3 {
-  font-size: 22px;
-  letter-spacing: 0.4px;
-  margin-bottom: 10px;
+.denied .identity-art .folio {
+  filter: sepia(0.92) saturate(2.6) hue-rotate(-23deg);
 }
-.identity-art p,
-.auth-title p {
-  font-size: 14px;
-  line-height: 1.75;
-  color: #5a607f;
+.denied .reader-pass {
+  border-color: #ffa25b;
 }
+
 .entry .identity-main {
-  padding: 36px 43px 26px;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  padding: 36px 39px 27px;
+  border-radius: 32px;
+  background: linear-gradient(135deg, #ffffffd4, #f6f8ffb8);
+  box-shadow:
+    var(--inner-light),
+    0 30px 100px -26px #07143245;
+  max-height: calc(100dvh - 32px);
+}
+.entry .identity-main > form {
+  margin: -8px;
+  padding: 8px;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  scroll-padding-block: 32px;
+  mask-image: linear-gradient(
+    transparent,
+    #000 5px,
+    #000 calc(100% - 5px),
+    transparent
+  );
+}
+.entry form > *,
+.auth-title,
+.auth-switch {
+  flex: none;
+}
+[data-theme="night"] .entry .identity-main {
+  --rim: linear-gradient(
+    139deg,
+    #e3f5ff94,
+    #cce6ff32 28%,
+    #b3c7ff24 70%,
+    #d4deff80
+  );
+  background:
+    linear-gradient(141deg, #fffaff1e, #f8ebff0c 72%, #e3eaff12), #10101097;
+  box-shadow:
+    inset 0 2px 3px #ffffff10,
+    inset 0 -1px 2px #e4f8ff12,
+    0 28px 90px -24px #01031199;
 }
 .auth-title {
-  padding-right: 10px;
-  margin-bottom: 21px;
+  padding-right: 16px;
+  margin-bottom: 23px;
+}
+.auth-title .brand {
+  display: none;
 }
 .auth-title h2 {
-  font-size: 26px;
-  margin: 0 0 6px;
+  font-size: 29px;
+  letter-spacing: 0.02em;
+  margin-bottom: 5px;
+}
+.auth-title p {
+  font-size: 14px;
+  color: var(--muted);
 }
 .auth-switch {
   padding: 4px;
-  margin-bottom: 21px;
-  border-color: var(--rule);
-  box-shadow: none;
-  border-radius: 14px;
-  background: #e9eafaad;
-}
-.auth-switch button {
-  border-radius: 10px;
+  margin-bottom: 22px;
+  border: 1px solid var(--rule);
+  box-shadow: inset 0 1px 4px #0b193112;
+  border-radius: 24px;
+  background: #d5e3fa80;
   position: relative;
 }
-.auth-switch button.on {
+.auth-switch::before {
+  content: "";
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc(50% - 4px);
+  border-radius: 24px;
+  background: var(--lens);
+  box-shadow:
+    var(--inner-light),
+    0 3px 9px #0615311f,
+    inset 0 0 0 1px var(--glass-edge);
+  transition: transform 0.38s var(--ease);
+}
+.auth-switch.registering::before {
+  transform: translateX(100%);
+}
+.auth-switch button {
+  border-radius: 24px;
+  position: relative;
+  min-height: 39px;
+}
+.auth-switch button.on,
+[data-theme="night"] .auth-switch button.on {
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
   font-weight: 600;
-  box-shadow: 0 3px 9px #4d46841c;
-  animation: appear 0.24s ease;
+}
+.auth-switch button.on svg {
+  color: var(--accent);
 }
 .identity-main form {
-  gap: 14px;
-  animation: rise 0.26s var(--ease);
-}
-.identity-main input {
-  font-size: 15px;
+  gap: 15px;
+  animation: rise 0.25s var(--ease);
 }
 .identity-main label {
   color: var(--ink);
@@ -117,18 +340,23 @@
   display: flex;
   min-width: 0;
   align-items: center;
-  border-radius: 13px;
-  background: var(--glass-strong);
+  border-radius: 16px;
+  background: var(--field);
   border: 1px solid var(--rule);
-  padding: 0 11px 0 14px;
-  gap: 9px;
+  padding: 0 11px 0 15px;
+  gap: 10px;
+  box-shadow: inset 0 1px 3px #05152808;
   transition:
     box-shadow 0.2s,
     border-color 0.2s;
 }
 .identity-main .field:focus-within {
-  border-color: #9985f3;
-  box-shadow: 0 0 0 4px #846cf21a;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--glow);
+}
+.identity-main .field:has([aria-invalid="true"]) {
+  border-color: #f09655;
+  box-shadow: 0 0 0 4px #ff943415;
 }
 .identity-main .field > svg {
   color: var(--muted);
@@ -143,25 +371,35 @@
   box-shadow: none;
   background: transparent;
   padding: 10px 0;
-  min-height: 45px;
+  min-height: 48px;
   font-weight: 400;
   color: var(--ink);
+  font-size: 15px;
 }
 .identity-main .field .icon {
   margin-right: -4px;
 }
 .identity-main .primary {
-  margin-top: 6px;
-  min-height: 46px;
-  border-radius: 13px;
+  margin-top: 7px;
+  min-height: 48px;
+  border-radius: 25px;
   font-size: 15px;
+  font-weight: 600;
   gap: 10px;
 }
-.identity-main .primary svg:last-child,
+[data-theme="night"] .identity-main .primary {
+  background: linear-gradient(103deg, #ffe9cf, #f5daf2 52%, #d5c5ff);
+  color: #251e2b;
+  box-shadow:
+    inset 0 1px 2px #fff,
+    inset 0 -1px 2px #34559a8c,
+    0 5px 22px -5px #e4bdec33;
+}
+.identity-main .primary .lucide-arrow-right,
 .setting svg:last-child {
   transition: transform 0.2s;
 }
-.identity-main .primary:hover svg:last-child,
+.identity-main .primary:hover .lucide-arrow-right,
 .setting:hover svg:last-child {
   transform: translateX(3px);
 }
@@ -170,6 +408,7 @@
   font-size: 14px;
   color: var(--accent);
   gap: 7px;
+  border-radius: 23px;
 }
 .identity-main .continue svg {
   width: 16px;
@@ -180,12 +419,45 @@
 }
 .identity-main .guest-note,
 .identity-main .caps {
-  color: #996019;
+  color: #995412;
   font-size: 13px;
+}
+[data-theme="night"] .identity-main :is(.guest-note, .caps) {
+  color: #ffc794;
+}
+.identity-main .error {
+  color: #94420b;
+  background: #fff0df;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  border: 1px solid #df883a33;
+  border-radius: 14px;
+}
+.identity-main .field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: -5px 0 0;
+  font-size: 13px;
+  color: #994009;
+}
+.field-error svg {
+  width: 15px;
+  height: 15px;
+  margin-top: 3px;
+}
+[data-theme="night"] .identity-main .field-error {
+  color: #ffc391;
+}
+[data-theme="night"] .identity-main .error {
+  color: #ffc391;
+  background: #fb8e3016;
 }
 .identity-main .person {
   border-radius: 16px;
-  background: var(--light);
+  background: var(--soft);
   padding: 16px;
 }
 .identity-main .setting {
@@ -207,131 +479,243 @@
   color: #237964;
   font-size: 14px;
 }
-@media (max-width: 760px) {
-  .identity.entry {
-    width: 438px;
-    max-height: 96dvh;
-    border-radius: 22px;
+
+@media (min-width: 851px) and (max-width: 1010px) {
+  .pass-head .brand {
+    gap: 6px;
+  }
+  .pass-head .brand b {
+    font-size: 19px;
+  }
+  .pass-head .brand span {
+    font-size: 12px;
+  }
+  .pass-head .brand img {
+    width: 30px;
+    height: 30px;
+  }
+  .pass-head > svg {
+    width: 23px;
+  }
+}
+@media (max-width: 850px), (max-height: 500px) {
+  dialog.identity.entry {
+    width: min(446px, calc(100% - 32px));
   }
   .entry .modal-body {
     display: block;
   }
   .identity-art {
-    padding: 16px 21px 10px;
-    gap: 0;
-    flex-direction: row;
-    min-height: 80px;
-    align-items: center;
+    position: absolute;
+    inset: 0;
   }
   .identity-art .folio {
-    width: 162px;
-    position: absolute;
-    top: 0;
-    right: 32px;
-    margin: 0;
+    /* Some WebKit compositors report backdrop-filter support but draw the
+       canvas at full detail. Soften the art itself under the compact form. */
+    filter: blur(12px) saturate(1.15);
+    width: min(184%, 820px);
+    left: 50%;
+    transform: translateX(-50%) rotate(-39deg);
   }
-  .identity-art > div:last-child {
+  .reader-pass {
     display: none;
   }
-  .identity-art .brand span {
-    display: none;
+  .denied .identity-art .folio {
+    filter: blur(12px) sepia(0.92) saturate(2.6) hue-rotate(-23deg);
   }
-  .identity-art .brand img {
+  [data-theme="night"] .entry.denied .identity-main {
+    background-color: #111111cc;
+  }
+  [data-theme="night"] .entry .field-error {
+    color: #ffd39c;
+  }
+  .entry .identity-main {
+    padding: 24px;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .auth-title .brand {
+    display: flex;
+    margin: 0 0 21px;
+  }
+  .auth-title .brand img {
     width: 31px;
     height: 31px;
   }
-  .entry .identity-main {
-    padding: 20px;
+  .auth-title .brand b {
+    font-size: 19px;
+  }
+  .auth-title .brand span {
+    font-size: 13px;
   }
   .auth-title {
-    margin-bottom: 15px;
+    margin-bottom: 16px;
   }
   .auth-title h2 {
-    font-size: 22px;
+    font-size: 24px;
   }
   .auth-title p {
     font-size: 13px;
   }
   .auth-switch {
-    margin-bottom: 14px;
+    margin-bottom: 16px;
   }
   .identity-main form {
-    gap: 11px;
+    gap: 12px;
   }
   .identity-main .field input:not([type="checkbox"]) {
     font-size: 16px;
-    min-height: 42px;
+    min-height: 45px;
     padding: 8px 0;
   }
   .identity-main .guest-note {
     font-size: 12px;
   }
   .identity-main .primary {
-    margin-top: 2px;
+    margin-top: 4px;
   }
 }
-@media (max-height: 730px) {
-  .identity.entry {
-    max-height: calc(100dvh - 16px);
-  }
+@media (max-height: 775px) {
   .entry .identity-main {
-    padding-block: 18px;
+    padding-block: 24px 20px;
   }
   .identity-main .field input:not([type="checkbox"]) {
     padding: 7px 0;
-    min-height: 40px;
+    min-height: 42px;
   }
   .identity-main form {
-    gap: 10px;
+    gap: 11px;
   }
   .auth-switch,
   .auth-title {
-    margin-bottom: 12px;
+    margin-bottom: 14px;
+  }
+  .auth-title .brand {
+    margin-bottom: 14px;
+  }
+  .auth-title h2 {
+    font-size: 23px;
   }
   .identity-main .continue {
     min-height: 32px;
   }
 }
-@media (max-width: 440px) and (max-height: 730px) {
-  .identity-art {
-    min-height: 52px;
-    padding: 9px 16px;
+@media (max-width: 420px) {
+  .entry .identity-main {
+    padding: 20px;
+    border-radius: 26px;
   }
   .entry .modal-head {
-    top: 10px;
-    right: 10px;
-  }
-  .identity-art .folio {
-    width: 120px;
-    top: -8px;
-  }
-  .entry .identity-main {
-    padding: 14px 16px;
-  }
-  .auth-title h2 {
-    font-size: 20px;
-    margin-bottom: 2px;
+    top: 16px;
+    right: 16px;
   }
   .auth-title {
-    margin-bottom: 10px;
+    padding: 0;
   }
 }
-@media (max-width: 440px) and (max-height: 665px) {
-  .entry .auth-title p {
+@media (max-height: 700px) {
+  .auth-title .brand,
+  .auth-title p {
     display: none;
   }
   .entry .identity-main {
-    padding-block: 12px;
+    padding-block: 18px;
   }
-  .entry .identity-main form {
+  .auth-title,
+  .auth-switch {
+    margin-bottom: 11px;
+  }
+  .entry .modal-head {
+    top: 13px;
+    right: 14px;
+  }
+  .identity-main form {
+    gap: 9px;
+  }
+}
+@media (max-height: 610px) {
+  .auth-title,
+  .auth-switch {
+    margin-bottom: 8px;
+  }
+  .auth-title h2 {
+    font-size: 21px;
+  }
+  .auth-switch button {
+    min-height: 34px;
+  }
+  .identity-main form {
+    gap: 7px;
+  }
+  .identity-main .field input:not([type="checkbox"]) {
+    min-height: 38px;
+    padding-block: 5px;
+  }
+}
+@media (max-width: 360px) {
+  .auth-title .brand span {
+    display: none;
+  }
+  .entry .identity-main {
+    padding-inline: 16px;
+  }
+}
+@media (min-width: 520px) and (max-height: 500px) {
+  dialog.identity.entry {
+    width: min(640px, calc(100% - 40px));
+  }
+  dialog.identity.entry,
+  .entry .identity-main {
+    max-height: calc(100dvh - 16px);
+  }
+  .entry .identity-main {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
     gap: 8px;
+    padding: 11px 20px 9px;
+    border-radius: 24px;
+  }
+  .auth-title {
+    align-self: center;
+    padding: 0;
+    margin: 0;
+  }
+  .auth-title h2 {
+    margin: 0;
+    font-size: 20px;
+  }
+  .auth-switch {
+    width: min(280px, calc(100% - 42px));
+    margin: 0 42px 0 auto;
+    padding: 3px;
+  }
+  .auth-switch button {
+    min-height: 32px;
+  }
+  .entry .identity-main > form {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: min-content;
+    gap: 8px 14px;
+  }
+  .entry form > :is(p, small) {
+    grid-column: 1 / -1;
+  }
+  .entry form .primary,
+  .entry form .continue {
+    margin: 0;
+    min-height: 43px;
+  }
+  .entry .modal-head {
+    top: 13px;
+  }
+  .entry input[name="username"]::placeholder {
+    font-size: clamp(13px, 2.5vw, 16px);
   }
   .entry .identity-art .folio {
-    top: -3px;
-    right: 38px;
-    width: 110px;
-  }
-  .entry .auth-switch button {
-    padding-block: 7px;
+    width: 128%;
+    transform: translateX(-50%) rotate(-16deg);
   }
 }

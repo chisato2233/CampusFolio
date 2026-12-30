@@ -1,16 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
   <defs>
-    <linearGradient id="tile" x1="0" x2=".82" y1="0" y2="1">
-      <stop stop-color="#83d8ff"/><stop offset=".37" stop-color="#8978fb"/><stop offset="1" stop-color="#5040cd"/>
+    <linearGradient id="ice" x1="6" y1="6" x2="21" y2="41" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffffff"/><stop offset=".35" stop-color="#ffdab9"/><stop offset="1" stop-color="#cd8fae"/>
     </linearGradient>
-    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
-      <stop stop-color="white"/><stop offset="1" stop-color="#c2cdff"/>
+    <linearGradient id="prism" x1="42" y1="7" x2="24" y2="41" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f6f5ff"/><stop offset=".51" stop-color="#ebcaff"/><stop offset="1" stop-color="#9f82e0"/>
     </linearGradient>
   </defs>
-  <rect x="1" y="1" width="46" height="46" rx="14" fill="url(#tile)"/>
-  <rect x="1.8" y="1.8" width="44.4" height="44.4" rx="13.3" fill="none" stroke="#fff" stroke-opacity=".35"/>
-  <path d="M7 18q9 0 16 6v16Q16 34 7 34zm34 0q-9 0-16 6v16q7-6 16-6z" fill="#b0dbff" opacity=".72"/>
-  <path d="M9 13q8 0 13.5 7v17Q17 31 9 30z" fill="white"/>
-  <path d="M39 13q-8 0-13.5 7v17Q31 31 39 30z" fill="url(#leaf)"/>
-  <path d="M24 4q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8" fill="white"/>
+  <path d="M2 14c0-1.5 1.2-2.2 2.6-1.9C12 14 18.7 18.3 22.9 24v17.8A39 39 0 0 0 4.2 34C2.8 33.7 2 32.9 2 31.3z" fill="url(#ice)"/>
+  <path d="M46 14c0-1.5-1.2-2.2-2.6-1.9C36 14 29.3 18.3 25.1 24v17.8A39 39 0 0 1 43.8 34c1.4-.3 2.2-1.1 2.2-2.7z" fill="url(#prism)"/>
+  <path d="M10 6.6c0-.9 1-1.6 1.9-1.2 5.2 2.6 8.9 6.9 11 12.3v21.8C19.7 33.2 16 29.6 10 27.4z" fill="url(#ice)" stroke="#ffe3d7" stroke-width=".6"/>
+  <path d="M38 6.6c0-.9-1-1.6-1.9-1.2-5.2 2.6-8.9 6.9-11 12.3v21.8C28.3 33.2 32 29.6 38 27.4z" fill="url(#prism)" stroke="#e2e7ff" stroke-width=".6"/>
 </svg>

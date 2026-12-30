@@ -2,21 +2,16 @@ import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import {
   BookOpen,
   Check,
-  ChevronRight,
-  GraduationCap,
   History,
   LayoutDashboard,
   Menu,
-  MessageSquare,
+  MessageCircle,
   MessageSquarePlus,
-  PanelLeftClose,
-  PanelLeftOpen,
   Pencil,
   Plus,
   Search,
   Settings2,
   ChevronDown,
-  LogIn,
   ShieldCheck,
   Sparkles,
   Trash2,
@@ -38,14 +33,16 @@ import { Logo, Loading, Modal, Empty, ErrorText } from "./common";
 import { Conversation } from "./conversation";
 import { Account } from "./account";
 import { Library, Reader } from "./library";
-import { Appearance, useAppearance } from "./appearance";
+import { Appearance, lightGlass, useAppearance } from "./appearance";
 import "./style.css";
 import "./workspace.css";
 import "./glass.css";
-import "./identity.css";
 import "./dashboard.css";
 import "./night.css";
+import "./home.css";
+import "./identity.css";
 import "./adaptive.css";
+import "./stage.css";
 const Admin = lazy(() => import("./admin"));
 type Route = "chat" | "library" | "admin";
 export function Root() {
@@ -53,8 +50,7 @@ export function Root() {
   const [s, session] = useState<Session>(),
     [failure, fail] = useState("");
   const [route, page] = useState<Route>("chat"),
-    [openMenu, drawer] = useState(false),
-    [mini, collapse] = useState(false);
+    [openMenu, drawer] = useState(false);
   const [cid, choose] = useState<number | null>(null),
     [chats, history] = useState<Chat[]>([]),
     [filter, search] = useState("");
@@ -65,15 +61,17 @@ export function Root() {
     [loading, fetching] = useState(false),
     [notice, notify] = useState(""),
     [rename, edit] = useState<Chat>();
-  const [lib, library] = useState<LibraryData>({
-      categories: [],
-      documents: [],
-    }),
+  // Distinguish a pending library from a failed request and a valid empty one.
+  const [lib, library] = useState<LibraryData | null>(),
     [revision, refresh] = useState(0);
   const [ai, enable] = useState(false),
     [consent, askConsent] = useState(false),
-    [draft, newDraft] = useState(0);
+    [draft, newDraft] = useState(0),
+    [replay, replayIntro] = useState(0),
+    [expanded, showChat] = useState(false);
   const identity = useRef(0);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const historyButton = useRef<HTMLButtonElement>(null);
   const abort = useRef<AbortController | null>(null),
     seq = useRef(0);
   const guest = s?.user?.role === "guest",
@@ -82,18 +80,24 @@ export function Root() {
     fail("");
     const attempt = ++identity.current;
     const switched = !!action && action !== "key";
+    const signingIn =
+      action === "login" || action === "register" || action === "setup";
     if (switched) {
-      // Remove the previous account's data while the new cookie is being resolved.
       seq.current++;
       abort.current?.abort();
       abort.current = null;
       wait(false);
-      session(undefined);
+      // The guest form is already modal. Keep its progress visible during
+      // verification, but hide private content immediately on logout or sync.
+      if (!signingIn) session(undefined);
     }
     let next: Session;
     try {
       next = await api<Session>("/session");
       if (attempt !== identity.current) return;
+      if (signingIn && (!next.user || next.user.role === "guest")) {
+        throw new Error("登录状态未保存，请允许本站使用 Cookie 后重试。");
+      }
       if (!next.user) next.user = await api("/guest", "POST");
       if (attempt !== identity.current) return;
     } catch (e) {
@@ -121,7 +125,7 @@ export function Root() {
     search("");
     setTurns([]);
     history([]);
-    library({ categories: [], documents: [] });
+    library(undefined);
     edit(undefined);
     askConsent(false);
     newDraft((v) => v + 1);
@@ -138,6 +142,7 @@ export function Root() {
     );
     choose(null);
     page("chat");
+    showChat(false);
     read(undefined);
     drawer(false);
     refresh((v) => v + 1);
@@ -190,12 +195,18 @@ export function Root() {
       }
     };
     document.addEventListener("visibilitychange", recheck);
-    Promise.all([api<LibraryData>("/library"), api<Chat[]>("/chats")])
-      .then(([db, c]) => {
-        if (live) {
-          library(db);
-          history(c);
-        }
+    api<LibraryData>("/library")
+      .then((db) => {
+        if (live) library(db);
+      })
+      .catch((e) => {
+        if (!live) return;
+        library((current) => current ?? null);
+        notify(message(e));
+      });
+    api<Chat[]>("/chats")
+      .then((rows) => {
+        if (live) history(rows);
       })
       .catch((e) => {
         if (live) notify(message(e));
@@ -211,14 +222,16 @@ export function Root() {
       if (e.key === "Escape" && !document.querySelector("dialog[open]"))
         drawer(false);
     };
-    const desktop = window.matchMedia?.("(min-width: 901px)");
-    const closeDrawer = () => drawer(false);
-    desktop?.addEventListener?.("change", closeDrawer);
     window.addEventListener("keydown", escape);
-    document.querySelector<HTMLButtonElement>(".sidebar .mobile")?.focus();
+    document.querySelector<HTMLButtonElement>(".sidebar .close-menu")?.focus();
     return () => {
       window.removeEventListener("keydown", escape);
-      desktop?.removeEventListener?.("change", closeDrawer);
+      if (!document.querySelector("dialog[open]")) {
+        (menuButton.current?.offsetWidth
+          ? menuButton
+          : historyButton
+        ).current?.focus();
+      }
     };
   }, [openMenu]);
   useEffect(() => {
@@ -227,16 +240,21 @@ export function Root() {
       return () => clearTimeout(t);
     }
   }, [notice]);
+  function openHistory() {
+    notify("");
+    drawer(true);
+  }
   function navigate(target: Route) {
     if (busy) {
       notify("请先停止生成");
       return;
     }
+    if (target === "library" && lib === null) library(undefined);
     page(target);
     drawer(false);
     refresh((v) => v + 1);
   }
-  function reset() {
+  function reset(intoChat = true) {
     if (busy) {
       notify("请先停止生成");
       return;
@@ -247,6 +265,7 @@ export function Root() {
     setTurns([]);
     search("");
     newDraft((v) => v + 1);
+    showChat(intoChat);
     navigate("chat");
   }
   async function openChat(id: number) {
@@ -352,252 +371,297 @@ export function Root() {
   const filtered = chats.filter((c) =>
     c.title.toLowerCase().includes(filter.trim().toLowerCase()),
   );
+  const home = route === "chat" && !turns.length && !loading;
+  const sections = (
+    <>
+      <button
+        aria-current={route === "chat" ? "page" : undefined}
+        onClick={() => {
+          showChat(true);
+          if (route !== "chat") navigate("chat");
+          else {
+            drawer(false);
+            document
+              .querySelector<HTMLTextAreaElement>(".composer textarea")
+              ?.focus();
+          }
+        }}
+      >
+        <MessageCircle />
+        智能问答
+      </button>
+      <button
+        aria-current={route === "library" ? "page" : undefined}
+        onClick={() => navigate("library")}
+      >
+        <BookOpen />
+        制度资料库
+      </button>
+      {admin && (
+        <button
+          aria-current={route === "admin" ? "page" : undefined}
+          onClick={() => navigate("admin")}
+        >
+          <LayoutDashboard />
+          管理工作台
+        </button>
+      )}
+    </>
+  );
   return (
     <Appearance.Provider value={{ dark, motion }}>
       <div
         className={
-          "shell " + (mini ? "mini " : "") + (openMenu ? "menu-open" : "")
+          "shell" + (home ? " home" : "") + (openMenu ? " menu-open" : "")
         }
+        onPointerMove={motion ? lightGlass : undefined}
       >
-        <div aria-hidden="true" className="sky">
-          <i />
-          <i />
-          <i />
-        </div>
+        <div aria-hidden="true" className="sky" />
         {openMenu && (
-          <button
-            className="scrim"
-            onClick={() => drawer(false)}
-            aria-label="关闭侧栏"
-          />
-        )}
-        <aside id="sidebar" className="sidebar" aria-label="主导航">
-          <div className="sidebrand">
-            <Logo />
-            <span className="spacer" />
+          <>
             <button
-              aria-label="收起侧栏"
-              className="icon desktop"
-              onClick={() => collapse(true)}
-            >
-              <PanelLeftClose />
-            </button>
-            <button
-              className="icon mobile"
+              className="scrim"
+              tabIndex={-1}
               onClick={() => drawer(false)}
-              aria-label="关闭菜单"
-            >
-              <X />
-            </button>
-          </div>
-          <button className="new primary" disabled={busy} onClick={reset}>
-            <Plus />
-            新对话
-          </button>
-          <nav>
-            <button
-              aria-current={route === "chat" ? "page" : undefined}
-              className={route === "chat" ? "selected" : ""}
-              onClick={() => navigate("chat")}
-            >
-              <MessageSquare />
-              智能问答
-            </button>
-            <button
-              aria-current={route === "library" ? "page" : undefined}
-              className={route === "library" ? "selected" : ""}
-              onClick={() => navigate("library")}
-            >
-              <BookOpen />
-              制度资料库
-              <span className="spacer" />
-              <small>{lib.documents.length}</small>
-            </button>
-            {admin && (
-              <button
-                aria-current={route === "admin" ? "page" : undefined}
-                className={route === "admin" ? "selected" : ""}
-                onClick={() => navigate("admin")}
-              >
-                <LayoutDashboard />
-                管理工作台
-              </button>
-            )}
-          </nav>
-          <div className="history-head">
-            <History />
-            最近对话
-          </div>
-          {chats.length > 4 && (
-            <div className="search smallsearch">
-              <Search />
-              <input
-                value={filter}
-                onChange={(e) => search(e.target.value)}
-                placeholder="查找对话"
-              />
-            </div>
-          )}
-          <div className="chat-list">
-            {!filtered.length ? (
-              <Empty>
-                {chats.length ? "没有匹配的对话" : "还没有对话记录"}
-              </Empty>
-            ) : (
-              filtered.map((c) => (
-                <div
-                  key={c.id}
-                  className={cid === c.id && route === "chat" ? "picked" : ""}
+              aria-label="关闭侧栏"
+            />
+            <aside id="sidebar" className="sidebar" aria-label="对话菜单">
+              <div className="sidebrand">
+                <Logo />
+                <span className="spacer" />
+                <button
+                  className="icon close-menu"
+                  onClick={() => drawer(false)}
+                  aria-label="关闭菜单"
                 >
-                  <button
-                    className="chatname"
-                    disabled={busy}
-                    onClick={() => openChat(c.id)}
-                  >
-                    {c.title}
-                  </button>
-                  <div className="rowtools">
-                    <button
-                      className="icon"
-                      aria-label="重命名对话"
-                      onClick={() => edit(c)}
-                    >
-                      <Pencil />
-                    </button>
-                    <button
-                      className="icon"
-                      aria-label="删除对话"
-                      onClick={() => remove(c)}
-                    >
-                      <Trash2 />
-                    </button>
-                  </div>
+                  <X />
+                </button>
+              </div>
+              <button
+                className="new primary"
+                disabled={busy}
+                onClick={() => reset()}
+              >
+                <Plus /> 新对话
+              </button>
+              <nav aria-label="切换页面">{sections}</nav>
+              <div className="history-head">
+                <History />
+                最近对话
+              </div>
+              {chats.length > 4 && (
+                <div className="search smallsearch">
+                  <Search />
+                  <input
+                    aria-label="查找对话"
+                    value={filter}
+                    onChange={(e) => search(e.target.value)}
+                    placeholder="查找对话"
+                  />
                 </div>
-              ))
-            )}
-          </div>
-          <button
-            className="account"
-            disabled={busy}
-            onClick={() => {
-              drawer(false);
-              login("account");
-            }}
-          >
-            <i>{guest ? <UserRound /> : user.name[0]}</i>
-            <div>
-              <b>{guest ? "访客模式" : user.name}</b>
-              <small>
-                {guest
-                  ? "仅查公开资料"
-                  : roles[user.role] +
-                    (user.department ? " · " + user.department : "")}
-              </small>
-            </div>
-            <span className="spacer" />
-            <Settings2 />
-          </button>
-        </aside>
+              )}
+              <div className="chat-list">
+                {!filtered.length ? (
+                  <Empty>
+                    {chats.length ? "没有匹配的对话" : "还没有对话记录"}
+                  </Empty>
+                ) : (
+                  filtered.map((c) => (
+                    <div
+                      key={c.id}
+                      className={
+                        cid === c.id && route === "chat" ? "picked" : ""
+                      }
+                    >
+                      <button
+                        className="chatname"
+                        disabled={busy}
+                        onClick={() => openChat(c.id)}
+                      >
+                        {c.title}
+                      </button>
+                      <div className="rowtools">
+                        <button
+                          className="icon"
+                          aria-label="重命名对话"
+                          onClick={() => edit(c)}
+                        >
+                          <Pencil />
+                        </button>
+                        <button
+                          className="icon"
+                          aria-label="删除对话"
+                          onClick={() => remove(c)}
+                        >
+                          <Trash2 />
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+              <button
+                className="account"
+                disabled={busy}
+                onClick={() => {
+                  drawer(false);
+                  login("account");
+                }}
+              >
+                <i>{guest ? <UserRound /> : Array.from(user.name)[0]}</i>
+                <div>
+                  <b>{guest ? "访客模式" : user.name}</b>
+                  <small>
+                    {guest
+                      ? "仅查公开资料"
+                      : roles[user.role] +
+                        (user.department ? " · " + user.department : "")}
+                  </small>
+                </div>
+                <span className="spacer" />
+                <Settings2 />
+              </button>
+            </aside>
+          </>
+        )}
         <main inert={openMenu}>
           <header>
-            <button
-              className="icon mobile"
-              onClick={() => drawer(true)}
-              aria-label="菜单"
-              aria-expanded={openMenu}
-              aria-controls="sidebar"
-            >
-              <Menu />
-            </button>
-            {mini && (
+            <div className="mast">
               <button
-                className="icon desktop"
-                aria-label="展开侧栏"
-                onClick={() => collapse(false)}
+                ref={menuButton}
+                className="icon mobile"
+                onClick={openHistory}
+                aria-label="菜单"
+                aria-expanded={openMenu}
+                aria-controls={openMenu ? "sidebar" : undefined}
               >
-                <PanelLeftOpen />
+                <Menu />
               </button>
-            )}
-            <span className="school">
-              <GraduationCap />
-              芜湖学院
-            </span>
-            <span className="crumb">
-              <ChevronRight />
-              {route === "chat"
-                ? "智能问答"
-                : route === "library"
-                  ? "制度资料库"
-                  : "管理工作台"}
-            </span>
-            <span className="spacer" />
-            {controls}
-            {guest ? (
               <button
-                className="line account-top"
-                disabled={busy}
-                onClick={() => login("account")}
-              >
-                {s.needs_setup && s.local ? (
-                  <>
-                    <ShieldCheck />
-                    初始化管理员
-                  </>
-                ) : (
-                  <>
-                    <LogIn />
-                    登录 / 注册
-                  </>
-                )}
-              </button>
-            ) : (
-              <button
-                className="header-user"
-                disabled={busy}
-                onClick={() => login("account")}
-              >
-                <i>{user.name[0]}</i>
-                <span>{user.name}</span>
-                <ChevronDown />
-              </button>
-            )}
-            <button
-              className="icon mobile mobile-new"
-              aria-label="新对话"
-              onClick={reset}
-            >
-              <MessageSquarePlus />
-            </button>
-          </header>
-          {route === "chat" ? (
-            loading ? (
-              <Loading />
-            ) : (
-              <Conversation
-                key={draft}
-                session={s}
-                docs={lib.documents}
-                busy={busy}
-                turns={turns}
-                open={read}
-                send={send}
-                notify={notify}
-                stop={() => abort.current?.abort()}
-                voted={(id, v, c) =>
-                  setTurns((prev) =>
-                    prev.map((t) =>
-                      t.id === id ? { ...t, vote: v, comment: c } : t,
-                    ),
-                  )
+                aria-label="章阅首页"
+                title={
+                  home && !expanded && motion ? "重播入场动画" : "返回首页"
                 }
-                ai={ai}
-                switchAI={() => (ai ? enable(false) : askConsent(true))}
-                goLibrary={() => navigate("library")}
-              />
+                className="home-link"
+                onClick={() => {
+                  if (turns.length || loading) reset(false);
+                  else if (home && !expanded && motion)
+                    replayIntro((n) => n + 1);
+                  else {
+                    showChat(false);
+                    if (!home) navigate("chat");
+                  }
+                }}
+              >
+                <Logo />
+              </button>
+            </div>
+            <nav className="sections" aria-label="主导航" data-route={route}>
+              {sections}
+              <button
+                ref={historyButton}
+                aria-expanded={openMenu}
+                aria-controls={openMenu ? "sidebar" : undefined}
+                onClick={openHistory}
+              >
+                <History />
+                最近对话
+              </button>
+            </nav>
+            <div className="utilities">
+              {!home && (
+                <button
+                  className="line start-chat"
+                  aria-label="新对话"
+                  title="新对话"
+                  disabled={busy}
+                  onClick={() => reset()}
+                >
+                  <MessageSquarePlus /> <span>新对话</span>
+                </button>
+              )}
+              {controls}
+              {guest ? (
+                <button
+                  className="line account-top"
+                  disabled={busy}
+                  onClick={() => login("account")}
+                >
+                  {s.needs_setup && s.local ? (
+                    <>
+                      <ShieldCheck />
+                      初始化管理员
+                    </>
+                  ) : (
+                    <>
+                      <UserRound />
+                      登录 / 注册
+                    </>
+                  )}
+                </button>
+              ) : (
+                <button
+                  className="header-user"
+                  aria-label={
+                    "我的账号 · " + user.name + " · " + roles[user.role]
+                  }
+                  disabled={busy}
+                  onClick={() => login("account")}
+                >
+                  <i>{Array.from(user.name)[0]}</i>
+                  <span>{user.name}</span>
+                  <ChevronDown />
+                </button>
+              )}
+            </div>
+          </header>
+          {/* Keep an unsent question while looking up a policy. A new chat or
+              an identity change resets the entire draft through its key. */}
+          {route === "chat" && loading && <Loading />}
+          <Conversation
+            key={draft}
+            replay={replay}
+            expanded={expanded}
+            showChat={showChat}
+            active={route === "chat" && !loading}
+            docs={lib === null ? null : lib?.documents}
+            busy={busy}
+            turns={turns}
+            open={read}
+            send={send}
+            notify={notify}
+            stop={() => abort.current?.abort()}
+            voted={(id, v, c) =>
+              setTurns((prev) =>
+                prev.map((t) =>
+                  t.id === id ? { ...t, vote: v, comment: c } : t,
+                ),
+              )
+            }
+            ai={ai}
+            switchAI={() => (ai ? enable(false) : askConsent(true))}
+            goLibrary={() => navigate("library")}
+          />
+          {route === "library" ? (
+            lib ? (
+              <Library lib={lib} open={read} manage={false} />
+            ) : lib === null ? (
+              <Empty>
+                资料库加载失败
+                <button
+                  className="line"
+                  onClick={() => {
+                    library(undefined);
+                    refresh((n) => n + 1);
+                  }}
+                >
+                  重试
+                </button>
+              </Empty>
+            ) : (
+              <Loading />
             )
-          ) : route === "library" ? (
-            <Library lib={lib} open={read} manage={false} />
-          ) : admin ? (
+          ) : route === "admin" && admin ? (
             <Suspense fallback={<Loading />}>
               <Admin
                 revision={revision}

@@ -1,235 +1,113 @@
-/* Night palette. Keep readable surfaces behind citations and forms. */
+/* Black canvas with local amber and orchid reflections. */
 :root[data-theme="night"] {
   color-scheme: dark;
-  --ink: #f1f1ff;
-  --muted: #b6bfdc;
-  --accent: #c2b4ff;
-  --light: #3b385e;
-  --rule: rgba(182, 194, 255, 0.2);
-  --soft: #2a2c48;
-  --glass: rgba(35, 40, 69, 0.68);
-  --glass-strong: rgba(43, 48, 79, 0.91);
-  --glass-edge: rgba(206, 221, 255, 0.15);
-  --shadow: 0 9px 24px -8px #02041247;
-  --lift: 0 14px 36px -8px #02010e6b;
-  --inner-light: inset 0 1px 1px #ffffff0a;
-  --wash: linear-gradient(135deg, #131528, #191a32 52%, #0f182c);
-  --cta: linear-gradient(110deg, #7864e5, #6554db);
-  background: #171a31;
+  --ink: #f9f8fb;
+  --muted: #bbb8c0;
+  --quiet: #a09ca5;
+  --accent: #ead8ff;
+  --light: #39333d;
+  --rule: #fffaff28;
+  --soft: #222124;
+  --glass: #242326b5;
+  --glass-strong: #151416f7;
+  --glass-edge: #fffbff24;
+  --inner-light: inset 0 1px 1.5px #ffffff18, inset 0 -1px 2px #fff0ff12;
+  --shadow: 0 10px 26px -8px #0006, 0 3px 8px #0003;
+  --lift: 0 16px 34px -12px #0009, 0 4px 15px #0003;
+  --wash: #000;
+  --cta: linear-gradient(105deg, #745875, #66548a);
+  --rim: linear-gradient(
+    138deg,
+    #fff9,
+    #fff2 25%,
+    #ffffff0e 56%,
+    #ffefff3d 85%,
+    #fff8
+  );
+  --frost: linear-gradient(118deg, #ffffff15, #fbeaff0d 72%, #fff8fe17);
+  --lens: linear-gradient(120deg, #fff3, #f0deff19 84%);
+  --field: #0000005c;
+  --glow: #e6cfff20;
+  --back: #000;
 }
 [data-theme="night"] .sky {
+  background: radial-gradient(
+    ellipse 42% 48% at 65% 26%,
+    #ac759418,
+    transparent
+  );
+}
+[data-theme="night"] .home .sky {
   background:
-    radial-gradient(ellipse at 92% 2%, #005e7f42, transparent 50%),
-    radial-gradient(ellipse at 16% 20%, #462c7a8c, transparent 54%),
-    radial-gradient(ellipse at 76% 93%, #44296045, transparent 47%);
+    radial-gradient(ellipse 28% 43% at 36% 27%, #ed996619, transparent),
+    radial-gradient(ellipse 33% 42% at 63% 30%, #a683e123, transparent);
 }
-[data-theme="night"] .sky i {
-  opacity: 0.23;
+[data-theme="night"] .home .sky::before {
+  display: none;
 }
-[data-theme="night"] .sky:after {
-  opacity: 0.8;
+[data-theme="night"] .home:has(.gallery) .sky {
+  background: none;
 }
-[data-theme="night"] .sidebar {
-  background: linear-gradient(145deg, #242443bd, #171e35b0);
+[data-theme="night"] .home .sculpture::before {
+  background:
+    radial-gradient(ellipse 39% 56% at 28% 53%, #ef96561e, transparent),
+    radial-gradient(ellipse 36% 57% at 73% 47%, #b996ff2e, transparent);
 }
-[data-theme="night"]
-  :is(
-    .lead,
-    .ideabar,
-    .chat-list .chatname,
-    .brand span,
-    nav button,
-    .account,
-    .icon,
-    .preferences .icon,
-    .line,
-    .page p,
-    .note,
-    label,
-    .segmented button,
-    .tabs button,
-    .rank,
-    .eyeline,
-    .identity-art p,
-    .auth-title p,
-    .footnote,
-    .chat-list .empty
-  ) {
-  color: var(--muted);
+[data-theme="night"] .home .sculpture::after {
+  background: radial-gradient(
+    ellipse,
+    #ffead996,
+    #efb7ff44 33%,
+    transparent 68%
+  );
 }
-[data-theme="night"]
-  :is(
-    .welcome h1,
-    .account b,
-    .line:hover,
-    .identity-main label,
-    .chatname:hover,
-    .tabs button.on,
-    .model,
-    .segmented button.on,
-    .card h3,
-    .metrics b
-  ) {
-  color: var(--ink);
+[data-theme="night"] .brand img {
+  filter: drop-shadow(0 2px 9px #e6c8ff30);
 }
-[data-theme="night"] .welcome h1 span {
-  background-image: linear-gradient(105deg, #ccabff, #aaaafa 56%, #7bdbff);
+[data-theme="night"] :is(.header-user, .account, .person, .user-row) i {
+  background: linear-gradient(120deg, #ffe2c4, #e1caff);
+  color: #251e2e;
 }
-[data-theme="night"] nav button.selected {
-  background: linear-gradient(105deg, #58479e88, #493c8257);
-  color: #d5cbff;
-}
-[data-theme="night"] nav button small {
-  background: #c7c2ff17;
-}
-[data-theme="night"]
-  :is(
-    nav button:not(.selected):hover,
-    .account:hover,
-    .header-user:hover,
-    .chat-list > div:is(:hover, .picked),
-    .textbtn:hover,
-    .icon:hover
-  ) {
-  background-color: #b9baff14;
-  color: var(--ink);
-}
-[data-theme="night"] .account-top {
-  background: var(--glass);
-  color: var(--ink);
-}
-[data-theme="night"] .account-top:hover {
-  background: var(--light);
-}
-[data-theme="night"] .rowtools {
-  background: linear-gradient(90deg, transparent, #2b2e49 20%);
-}
-[data-theme="night"] .composer {
-  background: linear-gradient(116deg, #2b2b4de8, #222d4ede);
-  border-color: #bfc8fa45;
-  box-shadow:
-    0 0 0 5px #bec3ff0b,
-    0 22px 45px -16px #06031985;
-}
-[data-theme="night"] .composer:focus-within {
-  border-color: #aea6ff;
-  box-shadow:
-    0 0 0 5px #8379ee24,
-    0 24px 48px -15px #0e0520c9;
-}
-[data-theme="night"] :is(input, textarea)::placeholder {
-  color: #9da6c5;
-}
-[data-theme="night"] .model {
-  background: #514e896b;
-  border-color: #8b85ca3b;
-}
-[data-theme="night"] .model svg {
-  color: var(--accent);
-}
-[data-theme="night"] .model.enabled {
-  background: #494481;
-}
-[data-theme="night"] .tiny-switch {
-  background: #767c97;
-}
-[data-theme="night"] .model.enabled .tiny-switch {
-  background: #917afb;
-}
-[data-theme="night"] .send:disabled {
-  background: #5e5885;
-  color: #d7d6fa;
-}
-[data-theme="night"] :is(.suggestions button, .policy, .card) {
-  background: var(--glass);
-}
-[data-theme="night"]
-  :is(.suggestions button:hover, .policy:hover, .citation:hover) {
-  background: var(--glass-strong);
-  border-color: #b7aaff61;
-}
-[data-theme="night"] .hintarrow {
-  color: var(--muted);
-}
-[data-theme="night"]
-  :is(
-    .account i,
-    .person i,
-    .header-user i,
-    .user-row i,
-    .iris,
-    .peach,
-    .aqua,
-    .blue
-  ) {
-  box-shadow: inset 0 1px 2px #ffffff12;
-}
-[data-theme="night"]
-  :is(.account i, .person i, .header-user i, .user-row i, .iris) {
-  background: linear-gradient(135deg, #52457f, #373464);
-  color: #d2c6ff;
-}
-[data-theme="night"] .aqua {
-  background: #174a4c;
-  color: #79e8d0;
-}
-[data-theme="night"] .blue {
-  background: #283f6f;
-  color: #a9d3ff;
-}
-[data-theme="night"] .peach {
-  background: #523d39;
-  color: #ffca86;
-}
-[data-theme="night"] .bubble {
-  background: #483f78df;
-  color: var(--ink);
-}
-[data-theme="night"] :is(.cite, .citation > span) {
-  background: #493d7a;
-}
-[data-theme="night"] .citation svg {
-  color: var(--muted);
-}
-[data-theme="night"] dialog,
-[data-theme="night"] .sidebar .search {
-  background: #1a1e35f5;
+[data-theme="night"] .toast {
+  background: #171619ea;
 }
 [data-theme="night"] dialog::backdrop,
 [data-theme="night"] .scrim {
-  background: #07091c85;
+  background-color: #000b;
 }
-[data-theme="night"] input:not([type="checkbox"]),
-[data-theme="night"] textarea,
-[data-theme="night"] select,
-[data-theme="night"] .drop input::file-selector-button {
+[data-theme="night"] .sidebar {
+  background: linear-gradient(141deg, #222124f5, #0c0b0df7);
+}
+[data-theme="night"] .bubble {
+  background: #342f39db;
+}
+[data-theme="night"] .card.service {
+  background: linear-gradient(115deg, #19181b, #2e2630 68%, #282328);
+}
+[data-theme="night"]
+  :is(.page p, .note, .tabs button, .rank, .eyeline, .segmented button) {
+  color: var(--muted);
+}
+[data-theme="night"] :is(.card h3, .metrics b, .segmented button.on) {
   color: var(--ink);
-  background: var(--glass-strong);
-  border-color: var(--rule);
 }
-[data-theme="night"] :is(.field, .search) input:not([type="checkbox"]),
-[data-theme="night"] .composer textarea {
+[data-theme="night"] .search input:not([type="checkbox"]) {
   background: transparent;
 }
-[data-theme="night"] :is(.segmented button.on, .tabs .on) {
-  background: #494373;
-}
 [data-theme="night"] .segmented {
-  background: #11142994;
+  background: var(--field);
+}
+[data-theme="night"] .segmented button.on {
+  background: var(--light);
 }
 [data-theme="night"] .parts .highlight {
   background: #4b3931;
 }
-[data-theme="night"]
-  :is(
-    .parts .highlight small,
-    .identity-main .guest-note,
-    .identity-main .caps
-  ) {
+[data-theme="night"] .parts .highlight small {
   color: #ffcf88;
 }
 [data-theme="night"] .tag.off {
-  background: #343854;
+  background: #2d2b30;
   color: var(--muted);
 }
 [data-theme="night"] :is(.tag.warn, .minus, .error) {
@@ -240,7 +118,7 @@
   background: #164844;
   color: #a5f4d5;
 }
-[data-theme="night"] :is(.success) {
+[data-theme="night"] .success {
   color: #96ede0;
 }
 [data-theme="night"] .line.danger,
@@ -251,23 +129,35 @@
   background: #542c41;
 }
 [data-theme="night"] .drop {
-  background: #282746;
-  border-color: #66639b;
-  color: #d0c5ff;
+  background: var(--soft);
+  border-color: #70667b;
+  color: #d0dcff;
 }
-[data-theme="night"] .identity-art {
-  background:
-    radial-gradient(ellipse at 0 20%, #6049a675, transparent 61%),
-    radial-gradient(ellipse at 99% 61%, #236f904f, transparent 67%), #202042;
+[data-theme="night"] .drop input::file-selector-button {
+  color: var(--ink);
+  background: var(--glass-strong);
 }
-[data-theme="night"] .entry .modal-head {
-  background: none;
+[data-theme="night"] .iris {
+  color: #c1b1ff;
 }
-@media (max-width: 900px) {
-  [data-theme="night"] .sidebar {
-    background: linear-gradient(145deg, #232341fb, #191e35f7);
-  }
-  [data-theme="night"] .rowtools {
-    background: none;
-  }
+[data-theme="night"] .aqua {
+  color: #76dfd0;
+}
+[data-theme="night"] .blue {
+  color: #88c4ff;
+}
+[data-theme="night"] .peach {
+  color: #ffc784;
+}
+[data-theme="night"] i.iris {
+  background: #383557;
+}
+[data-theme="night"] i.aqua {
+  background: #174a4c;
+}
+[data-theme="night"] i.blue {
+  background: #332e42;
+}
+[data-theme="night"] i.peach {
+  background: #523d39;
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { X, LoaderCircle, ArrowUpRight } from "lucide-react";
 export function Logo({ small = false }: { small?: boolean }) {
   return (
@@ -39,9 +39,10 @@ export function Modal({
   variant?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current!;
     el.showModal();
+    // Close while the dialog is still attached so focus returns to its opener.
     return () => el.close();
   }, []);
   return (

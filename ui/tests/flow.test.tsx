@@ -7,7 +7,7 @@ import {
   cleanup,
   fireEvent,
 } from "@testing-library/react";
-import { beforeAll, afterAll, expect, test, vi } from "vitest";
+import { beforeAll, afterAll, afterEach, expect, test, vi } from "vitest";
 import { spawn, type ChildProcess } from "node:child_process";
 import { writeFileSync, existsSync } from "node:fs";
 
@@ -79,8 +79,12 @@ beforeAll(async () => {
   Element.prototype.scrollIntoView = () => {};
   window.matchMedia = () => ({ matches: false }) as MediaQueryList;
 }, 20000);
-afterAll(async () => {
+afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
+  localStorage.clear();
+});
+afterAll(async () => {
   vi.unstubAllGlobals();
   if (server && server.exitCode === null) {
     const wait = new Promise((done) => server.once("exit", done));
@@ -96,6 +100,7 @@ const see = (txt: string | RegExp) =>
 
 test("guest → ask → source → follow-up → feedback → library", async () => {
   render(<Root />);
+  fireEvent.click(await see("开始聊天"));
   await see("16 份资料");
   click("图书馆可以借多少本书？");
   await see(/每位读者最多可借/);
@@ -119,7 +124,6 @@ test("guest → ask → source → follow-up → feedback → library", async ()
   fill(screen.getByLabelText("搜索资料"), "论文");
   expect(screen.queryByText("图书馆读者借阅规则")).toBeNull();
   expect(screen.getByText("毕业设计（论文）撰写规范")).toBeDefined();
-  cleanup();
 }, 15000);
 test("first run → publish text → inspect dashboard → retrieval regression → live question", async () => {
   render(<Root />);
@@ -162,7 +166,6 @@ test("first run → publish text → inspect dashboard → retrieval regression 
   click("管理工作台");
   await see("高频问题");
   capture("dashboard");
-  cleanup();
 }, 15000);
 async function asGuest() {
   const session = await (await fetch("/api/session")).json();
@@ -186,18 +189,22 @@ test("guest controls, preferences, registration, change password, student permis
   await asGuest();
   render(<Root />);
   await see("登录 / 注册");
+  click("开始聊天");
   await see("图书馆可以借多少本书？");
   capture("guest");
   fireEvent.keyDown(document, { key: "/" });
   expect(document.activeElement).toBe(screen.getByLabelText("输入问题"));
   const toggle = (label: string) =>
     fireEvent.click(screen.getByLabelText(label));
+  expect(document.documentElement.dataset.theme).toBe("night");
+  toggle("切换浅色模式");
+  expect(document.documentElement.dataset.theme).toBe("day");
+  expect(localStorage.getItem("folio.dark")).toBe("off");
   toggle("切换深色模式");
   expect(document.documentElement.dataset.theme).toBe("night");
   toggle("暂停界面动效");
   expect(document.documentElement.dataset.motion).toBe("still");
   toggle("开启界面动效");
-  toggle("切换浅色模式");
   const book = screen.getByLabelText("翻动书页，换一组问题");
   fireEvent.keyDown(book, { key: "ArrowLeft" });
   await see("综合测评的智育占比是多少？");
@@ -224,9 +231,14 @@ test("guest controls, preferences, registration, change password, student permis
   fill(f.getByLabelText("确认密码"), "different-pass");
   click("注册并登录");
   await see(/账号需为/);
+  expect(document.activeElement).toBe(f.getByLabelText("账号"));
+  expect(f.getByLabelText("账号").getAttribute("aria-describedby")).toBe(
+    f.getByRole("alert").id,
+  );
   fill(f.getByLabelText("账号"), "student01");
   click("注册并登录");
   await see(/两次输入的密码不一致/);
+  expect(document.activeElement).toBe(f.getByLabelText("确认密码"));
   toggle("显示密码");
   expect(f.getByLabelText("密码").getAttribute("type")).toBe("text");
   toggle("隐藏密码");
@@ -256,7 +268,6 @@ test("guest controls, preferences, registration, change password, student permis
   click("登录");
   await see("欢迎回来，演示同学");
   expect(screen.queryByText("管理工作台")).toBeNull();
-  cleanup();
 }, 20000);
 
 const freshField = (name: string) => accountDialog().getByLabelText(name);
@@ -306,5 +317,159 @@ test("admin uses the shared login, can configure the model and return to the das
   await see("登录 / 注册");
   expect(screen.queryByText("管理工作台")).toBeNull();
   expect(screen.queryByText("前三命中率")).toBeNull();
-  cleanup();
+}, 15000);
+
+test("a pending draft and group survive opening policies and history until a new chat", async () => {
+  await asGuest();
+  render(<Root />);
+  fireEvent.click(await see("开始聊天"));
+  const documents = await see(/^[1-9]\d* 份资料$/);
+  fireEvent.click(screen.getByLabelText("第 2 组"));
+  await see("国家助学金分哪几档？");
+  expect(screen.getByLabelText("第 2 组").getAttribute("aria-pressed")).toBe(
+    "true",
+  );
+  fill(screen.getByLabelText("输入问题"), "想核对一下申请条件");
+  fireEvent.click(documents);
+  await see("图书馆读者借阅规则");
+  expect(screen.queryByLabelText("输入问题")).toBeNull();
+  click("智能问答");
+  await see("国家助学金分哪几档？");
+  expect(screen.getByDisplayValue("想核对一下申请条件")).toBeDefined();
+  click("制度资料库");
+  fireEvent.click(screen.getByLabelText("章阅首页"));
+  expect(screen.queryByLabelText("输入问题")).toBeNull();
+  click("继续聊天");
+  expect(screen.getByDisplayValue("想核对一下申请条件")).toBeDefined();
+  expect(document.activeElement).toBe(screen.getByLabelText("输入问题"));
+  click("最近对话");
+  const close = screen.getByLabelText("关闭菜单");
+  expect(document.activeElement).toBe(close);
+  fireEvent.keyDown(document, { key: "/" });
+  expect(document.activeElement).toBe(close);
+  fireEvent.keyDown(window, { key: "Escape" });
+  expect(screen.queryByLabelText("关闭菜单")).toBeNull();
+  expect(screen.getByDisplayValue("想核对一下申请条件")).toBeDefined();
+  fireEvent.click(screen.getByLabelText("菜单"));
+  click("新对话");
+  await see("图书馆可以借多少本书？");
+  expect(screen.queryByDisplayValue("想核对一下申请条件")).toBeNull();
+}, 15000);
+
+test("sign-in and registration share the account but never a password, and await verification", async () => {
+  await asGuest();
+  render(<Root />);
+  await see("登录 / 注册");
+  click("登录 / 注册");
+  fill(freshField("账号"), "demo-admin");
+  fill(freshField("密码"), "short");
+  click("登录");
+  await see(/密码至少需要/);
+  expect(document.activeElement).toBe(freshField("密码"));
+  click("学生注册");
+  expect((freshField("账号") as HTMLInputElement).value).toBe("demo-admin");
+  expect((freshField("密码") as HTMLInputElement).value).toBe("");
+  fill(freshField("显示名称"), "测试读者");
+  fill(freshField("密码"), "unsubmitted-secret");
+  expect(screen.getByText("测试读者")).toBeDefined();
+  expect(screen.queryByText("unsubmitted-secret")).toBeNull();
+  click("账号登录");
+  expect((freshField("密码") as HTMLInputElement).value).toBe("");
+
+  const request = globalThis.fetch;
+  let resume!: () => void;
+  const hold = new Promise<void>((resolve) => {
+    resume = resolve;
+  });
+  let attempts = 0;
+  vi.spyOn(globalThis, "fetch").mockImplementation(async (url, opts) => {
+    if (url === "/api/auth/login") {
+      attempts++;
+      await hold;
+    }
+    return request(url, opts);
+  });
+  fill(freshField("密码"), "test-account-only");
+  click("登录");
+  const submitting = await see("正在验证账号…");
+  try {
+    expect(submitting.hasAttribute("disabled")).toBe(true);
+    expect(screen.getByText("学生注册").hasAttribute("disabled")).toBe(true);
+    fireEvent.submit(submitting.closest("form")!);
+    fireEvent.click(screen.getByLabelText("关闭"));
+    expect(screen.getByRole("dialog")).toBeDefined();
+    expect(attempts).toBe(1);
+  } finally {
+    resume();
+  }
+  await see("管理工作台");
+  expect(screen.queryByRole("dialog")).toBeNull();
+}, 15000);
+
+test("a slow or interrupted library request keeps the draft and allows a retry", async () => {
+  await asGuest();
+  const request = globalThis.fetch;
+  let resume!: () => void;
+  const hold = new Promise<void>((resolve) => {
+    resume = resolve;
+  });
+  let attempts = 0;
+  vi.spyOn(globalThis, "fetch").mockImplementation(async (url, opts) => {
+    if (url === "/api/library" && ++attempts <= 2) {
+      await hold;
+      return new Response(JSON.stringify({ detail: "请求超时" }), {
+        status: 503,
+      });
+    }
+    return request(url, opts);
+  });
+  render(<Root />);
+  fireEvent.click(await see("开始聊天"));
+  await see(/正在读取芜湖学院的制度资料/);
+  expect(screen.queryByText("0 份资料")).toBeNull();
+  const input = screen.getByLabelText("输入问题");
+  fill(input, "如何借书");
+  fireEvent.keyDown(input, { key: "Enter", isComposing: true });
+  fireEvent.keyDown(input, { key: "Enter", keyCode: 229 });
+  expect(screen.getByDisplayValue("如何借书")).toBeDefined();
+  resume();
+  await see("重新连接资料库");
+  click("重新连接资料库");
+  await see("重试");
+  click("重试");
+  await see("图书馆读者借阅规则");
+  click("智能问答");
+  expect(screen.getByDisplayValue("如何借书")).toBeDefined();
+  await see("图书馆可以借多少本书？");
+}, 15000);
+
+test("the stage changes shapes independently of chat and restores unsent text", async () => {
+  await asGuest();
+  render(<Root />);
+  await see("无限环");
+  expect(screen.queryByLabelText("输入问题")).toBeNull();
+  const stage = screen.getByLabelText("切换立体形态");
+  fireEvent.click(stage);
+  await see("双轨");
+  fireEvent.click(screen.getByLabelText("下一种形态"));
+  await see("花结");
+  fireEvent.keyDown(stage, { key: "ArrowRight" });
+  await see("波浪");
+  fireEvent.click(screen.getByLabelText("上一种形态"));
+  click("智能问答");
+  expect(document.activeElement).toBe(screen.getByLabelText("输入问题"));
+  await see("图书馆可以借多少本书？");
+  fill(screen.getByLabelText("输入问题"), "请问开馆时间");
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(document.activeElement).toBe(screen.getByText("继续聊天"));
+  expect(screen.getByText("花结")).toBeDefined();
+  const artwork = screen.getByLabelText("切换立体形态");
+  fireEvent.click(screen.getByLabelText("章阅首页"));
+  expect(screen.getByLabelText("切换立体形态")).not.toBe(artwork);
+  expect(screen.getByText("花结")).toBeDefined();
+  fireEvent.keyDown(document, { key: "/" });
+  expect(document.activeElement).toBe(screen.getByDisplayValue("请问开馆时间"));
+  fireEvent.click(screen.getByLabelText("收起聊天"));
+  click("继续聊天");
+  expect(screen.getByDisplayValue("请问开馆时间")).toBeDefined();
 }, 15000);

@@ -1,10 +1,21 @@
 id	file	name	duration_s	result
-U01	flow.test.tsx	guest → ask → source → follow-up → feedback → library	0.4277801	pass
-U02	flow.test.tsx	first run → publish text → inspect dashboard → retrieval regression → live question	0.9803508	pass
-U03	stream.test.ts	UTF-8 and JSON messages can straddle network chunks	0.0187588	pass
-U04	stream.test.ts	interruptions must not look like a saved turn	0.0012905	pass
-U05	flow.test.tsx	guest controls, preferences, registration, change password, student permissions and logout	0.8675708	pass
-U06	flow.test.tsx	admin uses the shared login, can configure the model and return to the dashboard	0.6137897	pass
-U07	folio.test.tsx	perspective, turning and tilt produce finite paths in both palettes	0.0252407	pass
-U08	folio.test.tsx	horizontal swipe turns one group, vertical gesture leaves the page scrollable	0.050451	pass
-U09	folio.test.tsx	late recommendations replace a static cover with a painted interactive canvas, respecting paused motion	0.0106866	pass
+U01	flow.test.tsx	guest → ask → source → follow-up → feedback → library	0.4075198	pass
+U02	flow.test.tsx	first run → publish text → inspect dashboard → retrieval regression → live question	0.8248406	pass
+U03	stream.test.ts	UTF-8 and JSON messages can straddle network chunks	0.0194504	pass
+U04	stream.test.ts	interruptions must not look like a saved turn	0.0017748	pass
+U05	flow.test.tsx	guest controls, preferences, registration, change password, student permissions and logout	0.9665773	pass
+U06	flow.test.tsx	admin uses the shared login, can configure the model and return to the dashboard	0.6976397	pass
+U07	folio.test.tsx	perspective, turning and tilt produce finite paths in both palettes	0.2570805	pass
+U08	folio.test.tsx	horizontal swipe turns one group, vertical gesture leaves the page scrollable	0.0565483	pass
+U09	folio.test.tsx	late recommendations replace a static cover with a painted interactive canvas, respecting paused motion	0.0329432	pass
+U10	flow.test.tsx	a pending draft and group survive opening policies and history until a new chat	0.2810945	pass
+U11	flow.test.tsx	sign-in and registration share the account but never a password, and await verification	0.3091318	pass
+U12	flow.test.tsx	a slow or interrupted library request keeps the draft and allows a retry	0.2173527	pass
+U13	appearance.test.tsx	respects previously selected daylight and the system motion preference	0.0316134	pass
+U14	appearance.test.tsx	dark mode works by default and both controls remain usable without storage	0.0104017	pass
+U15	flow.test.tsx	the stage changes shapes independently of chat and restores unsent text	0.1699741	pass
+U16	folio.test.tsx	dragging rotates the stage without also changing its shape	0.0042022	pass
+U17	folio.test.tsx	hover displaces nearby sheets, fades on leave, and keeps projected geometry on screen	0.456665	pass
+U18	folio.test.tsx	the sculpture can reverse a chat transition and settle without obscuring the heading	0.0826647	pass
+U19	folio.test.tsx	two lights trace the ribbon before every glass sheet opens, in either palette	0.0767836	pass
+U20	folio.test.tsx	paused motion gives the complete stage immediately without requesting animation frames	0.0185333	pass

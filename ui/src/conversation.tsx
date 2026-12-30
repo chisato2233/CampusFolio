@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ArrowUp,
   ArrowUpRight,
@@ -20,33 +20,44 @@ import {
   Trophy,
   Wallet,
   Clock,
-  CornerDownRight,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  MessageCircle,
+  MousePointer2,
 } from "lucide-react";
 import {
   api,
   type Focus,
   type Notify,
   type Policy,
-  type Session,
   type Turn,
   message,
   modes,
 } from "./api";
 import { Logo, Modal, ErrorText } from "./common";
 import { Folio } from "./folio";
+import { forms } from "./book";
+import { useScene } from "./appearance";
 const questions = [
-  ["paper", "毕业设计", "毕业设计正文至少要写多少字？", GraduationCap, "iris"],
-  ["merit", "奖学金", "校内一等奖学金能拿多少钱？", Trophy, "peach"],
-  ["library", "图书借阅", "图书馆可以借多少本书？", BookOpen, "aqua"],
-  ["checkin", "校园生活", "晚上几点开始签到？", SunMoon, "blue"],
-  ["grant", "助学政策", "国家助学金分哪几档？", Wallet, "iris"],
-  ["work", "勤工助学", "勤工助学每周最多工作几小时？", Clock, "peach"],
-  ["appeal", "学生权益", "校内申诉要在几天内提出？", ShieldCheck, "aqua"],
-  ["dorm", "公寓管理", "宿舍允许用电吹风吗？", Lightbulb, "blue"],
-  ["score", "学年考评", "综合测评的智育占比是多少？", ScrollText, "iris"],
-  ["national", "国家奖学金", "大一能申请国家奖学金吗？", Trophy, "peach"],
-  ["relief", "困难补助", "临时困难补助可以领几次？", Wallet, "aqua"],
-  ["school", "学籍管理", "本科生可以休学几次？", GraduationCap, "blue"],
+  [
+    "paper",
+    "毕业设计",
+    ["毕业设计正文", "至少要写多少字？"],
+    GraduationCap,
+    "iris",
+  ],
+  ["merit", "奖学金", ["校内一等奖学金", "能拿多少钱？"], Trophy, "peach"],
+  ["library", "图书借阅", ["图书馆可以借", "多少本书？"], BookOpen, "aqua"],
+  ["checkin", "校园生活", ["晚上几点", "开始签到？"], SunMoon, "blue"],
+  ["grant", "助学政策", ["国家助学金", "分哪几档？"], Wallet, "iris"],
+  ["work", "勤工助学", ["勤工助学每周", "最多工作几小时？"], Clock, "peach"],
+  ["appeal", "学生权益", ["校内申诉要在", "几天内提出？"], ShieldCheck, "aqua"],
+  ["dorm", "公寓管理", ["宿舍允许", "用电吹风吗？"], Lightbulb, "blue"],
+  ["score", "学年考评", ["综合测评的", "智育占比是多少？"], ScrollText, "iris"],
+  ["national", "国家奖学金", ["大一能申请", "国家奖学金吗？"], Trophy, "peach"],
+  ["relief", "困难补助", ["临时困难补助", "可以领几次？"], Wallet, "aqua"],
+  ["school", "学籍管理", ["本科生可以", "休学几次？"], GraduationCap, "blue"],
 ] as const;
 function Answer({
   turn: t,
@@ -204,8 +215,11 @@ function Answer({
 }
 
 type Props = {
-  session: Session;
-  docs: Policy[];
+  replay: number;
+  expanded: boolean;
+  showChat: (expanded: boolean) => void;
+  active: boolean;
+  docs: Policy[] | null | undefined;
   turns: Turn[];
   busy: boolean;
   send: (q: string) => void;
@@ -219,64 +233,84 @@ type Props = {
 };
 export function Conversation(p: Props) {
   const [value, write] = useState(""),
-    [page, change] = useState(0);
+    [page, change] = useState(0),
+    [shape, setShape] = useState(0);
+  const { motion } = useScene();
+  const launch = useRef<HTMLButtonElement>(null);
+  const restore = useRef(false);
+  const rotate = (step: 1 | -1) =>
+    setShape((n) => (n + step + forms.length) % forms.length);
   const input = useRef<HTMLTextAreaElement>(null),
     view = useRef<HTMLDivElement>(null);
   const blank = !p.turns.length;
-  const bank = questions.filter(([key]) =>
-    p.docs.some(
-      (d) => d.sample_key === key && d.effective && d.current_version === 1,
-    ),
-  );
-  const groups = Math.max(1, Math.ceil(bank.length / 4));
-  const offset = (((page % groups) + groups) % groups) * 4;
-  const examples = bank.slice(offset, offset + 4);
+  useLayoutEffect(() => {
+    if (!p.active || !blank) return;
+    if (p.expanded) input.current?.focus({ preventScroll: true });
+    else if (restore.current) launch.current?.focus({ preventScroll: true });
+    restore.current = p.expanded;
+  }, [p.active, p.expanded, blank]);
   useEffect(() => {
     const el = view.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [p.turns.length, p.turns.at(-1)?.answer]);
+  }, [p.active, p.turns.length, p.turns.at(-1)?.answer]);
   useEffect(() => {
     const el = input.current;
     if (el) {
       el.style.height = "auto";
-      el.style.height = Math.min(146, el.scrollHeight) + "px";
+      if (value) el.style.height = Math.min(146, el.scrollHeight) + "px";
     }
-  }, [value, blank]);
+  }, [p.active, p.expanded, value, blank]);
   function submit(text: string) {
     if (text.trim().length < 2 || p.busy) return;
     write("");
     p.send(text.trim());
   }
   useEffect(() => {
+    if (!p.active) return;
     const shortcut = (e: KeyboardEvent) => {
+      if (e.isComposing || document.querySelector("dialog[open], .menu-open"))
+        return;
+      if (e.key === "Escape" && blank && p.expanded) {
+        e.preventDefault();
+        p.showChat(false);
+        return;
+      }
       if (
         e.key !== "/" ||
         e.metaKey ||
         e.ctrlKey ||
         e.altKey ||
-        e.isComposing ||
-        document.querySelector("dialog[open], .menu-open") ||
         (e.target as HTMLElement)?.closest?.(
           "input, textarea, select, [contenteditable]",
         )
       )
         return;
       e.preventDefault();
-      input.current?.focus();
+      if (blank && !p.expanded) p.showChat(true);
+      else input.current?.focus();
     };
     document.addEventListener("keydown", shortcut);
     return () => document.removeEventListener("keydown", shortcut);
-  }, []);
+  }, [p.active, blank, p.expanded, p.showChat]);
+  if (!p.active) return null;
   const turn = (step: 1 | -1) => change((n) => n + step);
   const composer = (
     <div className={"composer" + (value.length ? " writing" : "")}>
+      {blank && (
+        <button
+          className="fold-chat"
+          aria-label="收起聊天"
+          title="收起聊天 (Esc)"
+          onClick={() => p.showChat(false)}
+        >
+          <ChevronDown />
+        </button>
+      )}
       <textarea
         rows={1}
         aria-label="输入问题"
         aria-keyshortcuts="/"
-        placeholder={
-          blank ? "输入关于校规、奖助学金或校园生活的问题…" : "继续追问…"
-        }
+        placeholder={blank ? "问问校规、奖助学金或校园生活…" : "继续追问…"}
         value={value}
         ref={input}
         maxLength={400}
@@ -286,7 +320,8 @@ export function Conversation(p: Props) {
             e.key === "Enter" &&
             !e.shiftKey &&
             !e.nativeEvent.isComposing &&
-            !window.matchMedia("(pointer: coarse)").matches
+            e.nativeEvent.keyCode !== 229 &&
+            !window.matchMedia?.("(pointer: coarse)").matches
           ) {
             e.preventDefault();
             submit(value);
@@ -296,21 +331,27 @@ export function Conversation(p: Props) {
       <div className="controls">
         <button
           className={"model " + (p.ai ? "enabled" : "")}
+          aria-haspopup={p.ai ? undefined : "dialog"}
+          title={p.ai ? "切回资料检索" : "选择回答方式"}
           onClick={p.switchAI}
         >
           {p.ai ? <Sparkles /> : <Library />}
           {p.ai ? "DeepSeek 生成" : "资料检索"}
-          <span className="tiny-switch" />
+          <ChevronDown />
         </button>
         <span className="spacer" />
-        {!value.length && blank && (
-          <span className="shortcut" aria-hidden="true">
+        {blank && !value.length && (
+          <button className="shortcut" onClick={() => input.current?.focus()}>
             <kbd>/</kbd> 快速输入
-          </span>
+          </button>
         )}
-        {value.length > 250 && (
-          <small className={value.length === 400 ? "danger" : ""}>
-            {value.length}/400
+        {value.length > 0 && (
+          <small
+            className={"capacity" + (value.length === 400 ? " danger" : "")}
+          >
+            {value.trim().length < 2
+              ? "至少输入 2 个字"
+              : `${value.length} / 400`}
           </small>
         )}
         {p.busy ? (
@@ -331,58 +372,201 @@ export function Conversation(p: Props) {
     </div>
   );
   const note = (
-    <p className="footnote">非校方服务 · 内容仅供参考，请以学校最新文件为准</p>
+    <p className="footnote">
+      <ShieldCheck />
+      非校方服务 · 内容仅供参考，请以学校最新文件为准
+    </p>
   );
-  if (blank)
+  if (blank) {
+    const bank = questions.filter(([key]) =>
+      p.docs?.some(
+        (d) => d.sample_key === key && d.effective && d.current_version === 1,
+      ),
+    );
+    const groups = Math.max(1, Math.ceil(bank.length / 4));
+    const group = ((page % groups) + groups) % groups;
+    const offset = group * 4;
+    const examples = bank.slice(offset, offset + 4);
     return (
-      <div className="home-scroll">
+      <div className={"home-scroll " + (p.expanded ? "asking" : "gallery")}>
         <div className="welcome">
-          <Folio page={page} turn={bank.length > 4 ? turn : undefined} />
-          <h1>
-            想了解哪项<span>校规</span>？
-          </h1>
-          <p className="lead">
-            从 <button onClick={p.goLibrary}>{p.docs.length} 份资料</button>{" "}
-            中查找答案，点击引用即可核对原文。
-          </p>
-          {composer}
-          {examples.length ? (
-            <div className="ideas">
-              <div className="ideabar">
-                试试这些问题
-                <span className="spacer" />
-                {bank.length > 4 && (
-                  <button onClick={() => turn(1)}>
-                    <RefreshCw key={page} />
-                    换一组
-                  </button>
+          <div className="sculpture">
+            {p.expanded && (
+              <svg
+                className="orbit"
+                viewBox="-154 0 748 232"
+                preserveAspectRatio="xMidYMid slice"
+                aria-hidden="true"
+                fill="none"
+              >
+                <g stroke="currentColor" opacity=".16">
+                  <ellipse
+                    cx="220"
+                    cy="116"
+                    rx="344"
+                    ry="82"
+                    transform="rotate(-8 220 116)"
+                  />
+                  <ellipse
+                    cx="220"
+                    cy="116"
+                    rx="342"
+                    ry="83"
+                    transform="rotate(9 220 116)"
+                    strokeDasharray="2,6"
+                  />
+                </g>
+                <path
+                  d="M-98 72h7m-3.5 -3.5v7M533 166h7m-3.5 -3.5v7"
+                  stroke="currentColor"
+                  opacity=".6"
+                />
+                <circle cx="-78" cy="116" r="1.8" />
+                <circle cx="466" cy="140" r="2.1" />
+                <circle cx="385" cy="20" r="1.2" />
+                <circle cx="86" cy="212" r="1.4" />
+              </svg>
+            )}
+            <Folio
+              key={p.replay}
+              stage={!p.expanded}
+              page={p.expanded ? page : shape}
+              turn={!p.expanded ? rotate : groups > 1 ? turn : undefined}
+            />
+          </div>
+          {p.expanded && (
+            <>
+              <h1>
+                想了解哪项<span>校规</span>？
+              </h1>
+              <p className="lead" role="status">
+                {p.docs === undefined ? (
+                  "正在读取芜湖学院的制度资料…"
+                ) : p.docs === null ? (
+                  "暂时无法读取制度资料，请稍后重试。"
+                ) : !p.docs.length ? (
+                  "当前没有可查阅的制度资料"
+                ) : (
+                  <>
+                    从芜湖学院的{" "}
+                    <button onClick={p.goLibrary}>
+                      {p.docs.length} 份资料
+                    </button>{" "}
+                    中检索，点击引用核对原文
+                  </>
                 )}
-              </div>
-              <div key={page} className="suggestions" aria-live="polite">
-                {examples.map(([id, what, q, Icon, color]) => (
-                  <button key={id} onClick={() => submit(q)}>
-                    <i className={color}>
-                      <Icon />
-                    </i>
-                    <div>
-                      <small>{what}</small>
-                      <b>{q}</b>
-                    </div>
-                    <CornerDownRight className="hintarrow" />
-                  </button>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <button className="line" onClick={p.goLibrary}>
-              <FileText />
-              查看可用资料
-            </button>
+              </p>
+              {composer}
+              {p.docs === undefined ? (
+                <div className="ideas pending" aria-hidden="true">
+                  <div className="ideabar" />
+                  <div className="suggestions">
+                    {[0, 1, 2, 3].map((i) => (
+                      <button disabled key={i}>
+                        <span className="subject" />
+                        <b />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : examples.length ? (
+                <div className="ideas">
+                  <div className="ideabar">
+                    <Sparkles />
+                    试试这些问题
+                    <span className="spacer" />
+                    {groups > 1 && (
+                      <>
+                        <div
+                          className="pagination"
+                          role="group"
+                          aria-label="推荐问题分组"
+                        >
+                          {Array.from({ length: groups }, (_, i) => (
+                            <button
+                              key={i}
+                              aria-label={`第 ${i + 1} 组`}
+                              aria-pressed={group === i}
+                              onClick={() => change(page + i - group)}
+                            />
+                          ))}
+                        </div>
+                        <button className="refresh" onClick={() => turn(1)}>
+                          <RefreshCw key={page} />
+                          换一组
+                        </button>
+                      </>
+                    )}
+                  </div>
+                  <div key={page} className="suggestions" aria-live="polite">
+                    {examples.map(([id, what, [first, last], Icon, color]) => (
+                      <button
+                        key={id}
+                        onClick={() => submit(first + last)}
+                        aria-label={what + " " + first + last}
+                      >
+                        <span className={"subject " + color}>
+                          <Icon />
+                          {what}
+                          <ArrowUpRight className="hintarrow" />
+                        </span>
+                        <b>
+                          {first}
+                          <br />
+                          {last}
+                        </b>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <button className="line browse" onClick={p.goLibrary}>
+                  <FileText />
+                  {p.docs === null ? "重新连接资料库" : "查看可用资料"}
+                </button>
+              )}
+            </>
           )}
         </div>
-        {note}
+        {p.expanded ? (
+          note
+        ) : (
+          <div className="stage-menu">
+            <div className="form-switch" role="group" aria-label="立体形态">
+              <button onClick={() => rotate(-1)} aria-label="上一种形态">
+                <ChevronLeft />
+              </button>
+              <div className="form-label" aria-live="polite">
+                <span key={shape}>{forms[shape]}</span>
+                <div aria-hidden="true">
+                  {forms.map((name, i) => (
+                    <i key={name} className={shape === i ? "current" : ""} />
+                  ))}
+                </div>
+              </div>
+              <button onClick={() => rotate(1)} aria-label="下一种形态">
+                <ChevronRight />
+              </button>
+            </div>
+            <button
+              ref={launch}
+              className="launch"
+              onClick={() => p.showChat(true)}
+              aria-keyshortcuts="/"
+            >
+              <MessageCircle aria-hidden="true" />
+              {value ? "继续聊天" : "开始聊天"}
+              <kbd aria-hidden="true">/</kbd>
+            </button>
+            <div className="gesture">
+              <MousePointer2 aria-hidden="true" />
+              {motion ? "划过塑形 · 拖动旋转" : "点击切换形态"}
+            </div>
+          </div>
+        )}
       </div>
     );
+  }
   return (
     <>
       <div className="thread" ref={view} aria-label="对话内容">

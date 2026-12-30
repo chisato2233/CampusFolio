@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   Check,
@@ -15,10 +16,12 @@ import {
   Fingerprint,
   BookOpen,
   GraduationCap,
+  ScanLine,
 } from "lucide-react";
 import { api, type Session, roles, message } from "./api";
 import { ErrorText, Modal, Logo } from "./common";
 import { Folio } from "./folio";
+import { useScene } from "./appearance";
 
 const titles = {
   login: "登录章阅",
@@ -36,12 +39,16 @@ function Secret({
   current = false,
   optional = false,
   placeholder,
+  issue,
+  busy,
 }: {
   title: string;
   name: string;
   current?: boolean;
   optional?: boolean;
   placeholder?: string;
+  issue?: string;
+  busy?: boolean;
 }) {
   const [reveal, show] = useState(false);
   const [caps, warn] = useState(false);
@@ -54,6 +61,9 @@ function Secret({
         <input
           id={id}
           name={name}
+          aria-invalid={issue ? true : undefined}
+          aria-describedby={issue}
+          readOnly={busy}
           type={reveal ? "text" : "password"}
           autoComplete={
             optional ? "off" : current ? "current-password" : "new-password"
@@ -69,6 +79,7 @@ function Secret({
         />
         <button
           type="button"
+          disabled={busy}
           className="icon"
           aria-label={(reveal ? "隐藏" : "显示") + title}
           onClick={() => show(!reveal)}
@@ -90,6 +101,7 @@ type Props = {
 };
 
 export function Account({ session: s, start, close, reload, hasChats }: Props) {
+  const { motion } = useScene();
   const user = s.user;
   const member = user && user.role !== "guest";
   const canEditKey = user?.role === "admin" && s.local;
@@ -106,45 +118,85 @@ export function Account({ session: s, start, close, reload, hasChats }: Props) {
   const [busy, pending] = useState(false);
   const [info, notice] = useState("");
   const [username, write] = useState("");
+  const [displayName, setName] = useState("");
+  const [invalid, setInvalid] = useState("");
+  const errorId = useId();
   const form = useRef<HTMLFormElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const lastHeight = useRef(0);
   const creating = tab === "setup" || tab === "register";
   const auth = creating || tab === "login";
   function choose(t: Tab) {
-    if (busy) return;
+    if (busy || t === tab) return;
     setTab(t);
+    setInvalid("");
     error("");
     notice("");
   }
+  useLayoutEffect(() => {
+    const el = panel.current;
+    if (!auth || !el || !motion) {
+      lastHeight.current = 0;
+      return;
+    }
+    const from = lastHeight.current;
+    const to = el.offsetHeight;
+    lastHeight.current = to;
+    if (!from || from === to) return;
+    const animation = el.animate?.(
+      [{ height: from + "px" }, { height: to + "px" }],
+      { duration: 290, easing: "cubic-bezier(0.2,0.75,0.25,1)" },
+    );
+    return () => animation?.cancel();
+  }, [tab, err, motion, auth]);
   useEffect(() => {
     if (!window.matchMedia?.("(pointer: coarse)").matches)
       form.current?.querySelector("input")?.focus({ preventScroll: true });
-    form.current?.closest("dialog")?.scrollTo?.({ top: 0 });
-  }, [tab]);
+    if (!auth) form.current?.closest("dialog")?.scrollTo?.({ top: 0 });
+  }, [tab, auth]);
+
+  function problem(field = "") {
+    if (!err || invalid !== field) return null;
+    return (
+      <p id={errorId} role="alert" className={field ? "field-error" : "error"}>
+        <AlertTriangle /> {err}
+      </p>
+    );
+  }
 
   async function submit(el: HTMLFormElement) {
-    if (busy) return;
+    if (busy || (auth && s.needs_setup && !s.local)) return;
+    function reject(field: string, msg: string) {
+      setInvalid(field);
+      error(msg);
+      const input = el.elements.namedItem(field);
+      if (input instanceof HTMLInputElement) input.focus();
+    }
     const data = Object.fromEntries(new FormData(el));
+    setInvalid("");
     error("");
     notice("");
     if (auth) {
+      if (creating && !String(data.name).trim()) {
+        return reject("name", "请填写显示名称。");
+      }
       const account = String(data.username).trim();
       if (!/^[a-zA-Z0-9_.-]{3,32}$/.test(account)) {
-        error("账号需为 3–32 位，可用英文字母、数字、点、短横线或下划线。");
-        return;
+        return reject(
+          "username",
+          "账号需为 3–32 位，可用英文字母、数字、点、短横线或下划线。",
+        );
       }
       data.username = account;
-      if (creating && !String(data.name).trim()) {
-        error("请填写显示名称。");
-        return;
+      if (Array.from(String(data.password)).length < 8) {
+        return reject("password", "密码至少需要 8 个字符。");
       }
     }
     if (
       (creating || tab === "password") &&
       data.confirm !== (data.password ?? data.new)
     ) {
-      error("两次输入的密码不一致，请重新确认。");
-      el.querySelector<HTMLInputElement>('input[name="confirm"]')?.focus();
-      return;
+      return reject("confirm", "两次输入的密码不一致，请重新确认。");
     }
     delete data.confirm;
     if (tab === "password" && data.old === data.new) {
@@ -168,7 +220,7 @@ export function Account({ session: s, start, close, reload, hasChats }: Props) {
         await reload("key");
       } else {
         await api("/password", "POST", data);
-        choose("profile");
+        setTab("profile");
         notice("密码已更新，其他设备需要重新登录。");
       }
     } catch (e) {
@@ -194,29 +246,44 @@ export function Account({ session: s, start, close, reload, hasChats }: Props) {
     <Modal
       title={titles[tab]}
       close={() => !busy && close()}
-      variant={auth ? "identity entry" : "identity settings"}
+      variant={
+        auth
+          ? `identity entry ${busy ? "verifying" : err ? "denied" : ""}`
+          : "identity settings"
+      }
     >
       {auth && (
-        <div className="identity-art">
-          <Logo />
+        <div className="identity-art" aria-hidden="true">
           <Folio />
-          <div>
-            <h3>
-              {tab === "setup" ? "维护校园知识库" : "每个答案，都有出处。"}
-            </h3>
-            <p>
-              {tab === "setup"
-                ? "管理资料版本和访问范围，复核反馈与检索质量。"
-                : "保存对话，随时回到引用的制度原文。"}
-            </p>
+          <div className="reader-pass">
+            <div className="pass-head">
+              <Logo />
+              <ScanLine />
+            </div>
+            <Fingerprint className="pass-print" />
+            <div className="pass-owner">
+              <small>
+                {tab === "setup"
+                  ? "管理员"
+                  : creating
+                    ? "学生账号"
+                    : "读者账号"}
+              </small>
+              <b>
+                {(creating && displayName.trim()) ||
+                  username.trim() ||
+                  (creating ? "待填写" : "访客")}
+              </b>
+            </div>
+            <div className="pass-stripe" />
           </div>
         </div>
       )}
-      <div className="identity-main">
+      <div ref={panel} className="identity-main">
         {tab === "profile" && user ? (
           <div className="stack">
             <div className="person">
-              <i>{user.name[0]}</i>
+              <i>{Array.from(user.name)[0]}</i>
               <div>
                 <b>{user.name}</b>
                 <small>
@@ -266,19 +333,22 @@ export function Account({ session: s, start, close, reload, hasChats }: Props) {
           <>
             {auth && (
               <div className="auth-title">
+                <Logo />
                 <h2>{tab === "login" ? "欢迎回来" : titles[tab]}</h2>
                 <p>
                   {tab === "setup"
-                    ? "仅在服务器本机操作，首次使用需设置账号。"
+                    ? "首次使用，请在本机设置管理员账号。"
                     : tab === "register"
-                      ? "注册后可保存对话，继续上次的提问。"
-                      : "学生和管理员均可在此登录。"}
+                      ? "注册后可保存对话，随时回看引用原文。"
+                      : "使用学生或管理员账号登录章阅。"}
                 </p>
               </div>
             )}
             {auth && !s.needs_setup && (
               <div
-                className="segmented auth-switch"
+                className={
+                  "segmented auth-switch" + (creating ? " registering" : "")
+                }
                 role="group"
                 aria-label="账号入口"
               >
@@ -307,6 +377,18 @@ export function Account({ session: s, start, close, reload, hasChats }: Props) {
               key={tab}
               ref={form}
               aria-busy={busy}
+              noValidate={auth}
+              onInput={(e) => {
+                if (
+                  err &&
+                  (!invalid ||
+                    invalid === (e.target as HTMLInputElement).name ||
+                    invalid === "confirm")
+                ) {
+                  setInvalid("");
+                  error("");
+                }
+              }}
               onSubmit={(e) => {
                 e.preventDefault();
                 submit(e.currentTarget);
@@ -327,6 +409,13 @@ export function Account({ session: s, start, close, reload, hasChats }: Props) {
                         <input
                           required
                           name="name"
+                          value={displayName}
+                          readOnly={busy}
+                          onChange={(e) => setName(e.target.value)}
+                          aria-invalid={invalid === "name" || undefined}
+                          aria-describedby={
+                            invalid === "name" ? errorId : undefined
+                          }
                           maxLength={24}
                           autoComplete="nickname"
                           placeholder="怎么称呼你？"
@@ -334,6 +423,7 @@ export function Account({ session: s, start, close, reload, hasChats }: Props) {
                       </span>
                     </label>
                   )}
+                  {problem("name")}
                   <label>
                     账号
                     <span className="field">
@@ -342,6 +432,11 @@ export function Account({ session: s, start, close, reload, hasChats }: Props) {
                         required
                         autoComplete="username"
                         name="username"
+                        readOnly={busy}
+                        aria-invalid={invalid === "username" || undefined}
+                        aria-describedby={
+                          invalid === "username" ? errorId : undefined
+                        }
                         value={username}
                         onChange={(e) => write(e.target.value)}
                         autoCapitalize="none"
@@ -349,23 +444,27 @@ export function Account({ session: s, start, close, reload, hasChats }: Props) {
                         minLength={3}
                         maxLength={32}
                         placeholder={
-                          creating
-                            ? "3–32 位英文字母、数字或 . _ -"
-                            : "请输入账号"
+                          creating ? "3–32 位英文、数字或 ._-" : "请输入账号"
                         }
                       />
                     </span>
                   </label>
+                  {problem("username")}
                   <Secret
                     title="密码"
                     name="password"
+                    busy={busy}
+                    issue={invalid === "password" ? errorId : undefined}
                     current={!creating}
                     placeholder={creating ? undefined : "请输入密码"}
                   />
+                  {problem("password")}
                   {creating && (
                     <Secret
                       title="确认密码"
                       name="confirm"
+                      busy={busy}
+                      issue={invalid === "confirm" ? errorId : undefined}
                       placeholder="请再次输入密码"
                     />
                   )}
@@ -402,30 +501,38 @@ export function Account({ session: s, start, close, reload, hasChats }: Props) {
                   <Secret
                     title="确认新密码"
                     name="confirm"
+                    issue={invalid === "confirm" ? errorId : undefined}
                     placeholder="请再次输入新密码"
                   />
                 </>
               )}
+              {problem("confirm")}
               {auth && hasChats && (
                 <small className="guest-note">
                   访客对话是临时记录，登录或注册后会清除。
                 </small>
               )}
-              <ErrorText text={err} />
+              {problem()}
               <button
                 className="primary"
                 disabled={busy || (auth && s.needs_setup && !s.local)}
               >
-                {busy ? <LoaderCircle className="spin" /> : null}
-                {tab === "login"
-                  ? "登录"
-                  : tab === "register"
-                    ? "注册并登录"
-                    : tab === "setup"
-                      ? "创建并登录"
-                      : tab === "key"
-                        ? "保存本次配置"
-                        : "确认修改"}
+                {busy && <LoaderCircle className="spin" />}
+                {busy
+                  ? tab === "login"
+                    ? "正在验证账号…"
+                    : creating
+                      ? "正在创建账号…"
+                      : "正在保存…"
+                  : tab === "login"
+                    ? "登录"
+                    : tab === "register"
+                      ? "注册并登录"
+                      : tab === "setup"
+                        ? "创建并登录"
+                        : tab === "key"
+                          ? "保存本次配置"
+                          : "确认修改"}
                 {!busy && <ArrowRight />}
               </button>
               {auth ? (
