@@ -1,0 +1,90 @@
+{
+  "python": "3.12.14",
+  "documents": 16,
+  "blocks": 56,
+  "methods": {
+    "bm25": {
+      "n": 68,
+      "positive": 52,
+      "negative": 16,
+      "hit1": 45,
+      "hit3": 51,
+      "mrr3": 0.9231,
+      "served1": 45,
+      "served3": 48,
+      "false_reject": 4,
+      "rejected": 16
+    },
+    "vector": {
+      "n": 68,
+      "positive": 52,
+      "negative": 16,
+      "hit1": 48,
+      "hit3": 52,
+      "mrr3": 0.9551,
+      "served1": 48,
+      "served3": 49,
+      "false_reject": 3,
+      "rejected": 16
+    },
+    "hybrid": {
+      "n": 68,
+      "positive": 52,
+      "negative": 16,
+      "hit1": 52,
+      "hit3": 52,
+      "mrr3": 1.0,
+      "served1": 52,
+      "served3": 52,
+      "false_reject": 0,
+      "rejected": 16
+    }
+  },
+  "chunks": {
+    "100": {
+      "blocks": 42,
+      "n": 68,
+      "positive": 52,
+      "negative": 16,
+      "hit1": 50,
+      "hit3": 52,
+      "mrr3": 0.9808,
+      "served1": 50,
+      "served3": 52,
+      "false_reject": 0,
+      "rejected": 15
+    },
+    "200": {
+      "blocks": 21,
+      "n": 68,
+      "positive": 52,
+      "negative": 16,
+      "hit1": 52,
+      "hit3": 52,
+      "mrr3": 1.0,
+      "served1": 52,
+      "served3": 52,
+      "false_reject": 0,
+      "rejected": 15
+    },
+    "300": {
+      "blocks": 17,
+      "n": 68,
+      "positive": 52,
+      "negative": 16,
+      "hit1": 52,
+      "hit3": 52,
+      "mrr3": 1.0,
+      "served1": 52,
+      "served3": 52,
+      "false_reject": 0,
+      "rejected": 15
+    }
+  },
+  "warm_search_ms": {
+    "n": 340,
+    "median": 0.84,
+    "p95": 1.497,
+    "mean": 0.865
+  }
+}

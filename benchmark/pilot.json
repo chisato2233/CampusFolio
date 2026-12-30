@@ -1,0 +1,38 @@
+{
+  "bm25": {
+    "n": 68,
+    "positive": 52,
+    "negative": 16,
+    "hit1": 45,
+    "hit3": 51,
+    "mrr3": 0.9231,
+    "served1": 42,
+    "served3": 47,
+    "false_reject": 5,
+    "rejected": 15
+  },
+  "vector": {
+    "n": 68,
+    "positive": 52,
+    "negative": 16,
+    "hit1": 48,
+    "hit3": 50,
+    "mrr3": 0.9391,
+    "served1": 45,
+    "served3": 47,
+    "false_reject": 5,
+    "rejected": 15
+  },
+  "hybrid": {
+    "n": 68,
+    "positive": 52,
+    "negative": 16,
+    "hit1": 49,
+    "hit3": 51,
+    "mrr3": 0.9615,
+    "served1": 46,
+    "served3": 48,
+    "false_reject": 4,
+    "rejected": 15
+  }
+}
