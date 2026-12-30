@@ -32,7 +32,8 @@ import {
   message,
   modes,
 } from "./api";
-import { Logo, Scene, Modal, ErrorText } from "./common";
+import { Logo, Modal, ErrorText } from "./common";
+import { Folio } from "./folio";
 const questions = [
   ["paper", "毕业设计", "毕业设计正文至少要写多少字？", GraduationCap, "iris"],
   ["merit", "奖学金", "校内一等奖学金能拿多少钱？", Trophy, "peach"],
@@ -227,10 +228,9 @@ export function Conversation(p: Props) {
       (d) => d.sample_key === key && d.effective && d.current_version === 1,
     ),
   );
-  const examples = bank.slice(
-    (page % Math.max(1, Math.ceil(bank.length / 4))) * 4,
-    ((page % Math.max(1, Math.ceil(bank.length / 4))) + 1) * 4,
-  );
+  const groups = Math.max(1, Math.ceil(bank.length / 4));
+  const offset = (((page % groups) + groups) % groups) * 4;
+  const examples = bank.slice(offset, offset + 4);
   useEffect(() => {
     const el = view.current;
     if (el) el.scrollTop = el.scrollHeight;
@@ -247,12 +247,36 @@ export function Conversation(p: Props) {
     write("");
     p.send(text.trim());
   }
+  useEffect(() => {
+    const shortcut = (e: KeyboardEvent) => {
+      if (
+        e.key !== "/" ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey ||
+        e.isComposing ||
+        document.querySelector("dialog[open], .menu-open") ||
+        (e.target as HTMLElement)?.closest?.(
+          "input, textarea, select, [contenteditable]",
+        )
+      )
+        return;
+      e.preventDefault();
+      input.current?.focus();
+    };
+    document.addEventListener("keydown", shortcut);
+    return () => document.removeEventListener("keydown", shortcut);
+  }, []);
+  const turn = (step: 1 | -1) => change((n) => n + step);
   const composer = (
-    <div className="composer">
+    <div className={"composer" + (value.length ? " writing" : "")}>
       <textarea
         rows={1}
         aria-label="输入问题"
-        placeholder={blank ? "输入你想了解的校规或办事问题…" : "继续追问…"}
+        aria-keyshortcuts="/"
+        placeholder={
+          blank ? "输入关于校规、奖助学金或校园生活的问题…" : "继续追问…"
+        }
         value={value}
         ref={input}
         maxLength={400}
@@ -279,7 +303,16 @@ export function Conversation(p: Props) {
           <span className="tiny-switch" />
         </button>
         <span className="spacer" />
-        {value.length > 250 && <small>{value.length}/400</small>}
+        {!value.length && blank && (
+          <span className="shortcut" aria-hidden="true">
+            <kbd>/</kbd> 快速输入
+          </span>
+        )}
+        {value.length > 250 && (
+          <small className={value.length === 400 ? "danger" : ""}>
+            {value.length}/400
+          </small>
+        )}
         {p.busy ? (
           <button className="send" aria-label="停止" onClick={p.stop}>
             <Square size={15} fill="currentColor" />
@@ -304,11 +337,13 @@ export function Conversation(p: Props) {
     return (
       <div className="home-scroll">
         <div className="welcome">
-          <Scene />
-          <h1>想了解哪项校规？</h1>
+          <Folio page={page} turn={bank.length > 4 ? turn : undefined} />
+          <h1>
+            想了解哪项<span>校规</span>？
+          </h1>
           <p className="lead">
             从 <button onClick={p.goLibrary}>{p.docs.length} 份资料</button>{" "}
-            中查找答案，每条引用都能回到出处。
+            中查找答案，点击引用即可核对原文。
           </p>
           {composer}
           {examples.length ? (
@@ -317,13 +352,13 @@ export function Conversation(p: Props) {
                 试试这些问题
                 <span className="spacer" />
                 {bank.length > 4 && (
-                  <button onClick={() => change((n) => n + 1)}>
-                    <RefreshCw />
+                  <button onClick={() => turn(1)}>
+                    <RefreshCw key={page} />
                     换一组
                   </button>
                 )}
               </div>
-              <div className="suggestions">
+              <div key={page} className="suggestions" aria-live="polite">
                 {examples.map(([id, what, q, Icon, color]) => (
                   <button key={id} onClick={() => submit(q)}>
                     <i className={color}>
@@ -350,7 +385,7 @@ export function Conversation(p: Props) {
     );
   return (
     <>
-      <div className="thread" ref={view}>
+      <div className="thread" ref={view} aria-label="对话内容">
         <div className="thread-inner">
           {p.turns.map((t, i) => (
             <Answer

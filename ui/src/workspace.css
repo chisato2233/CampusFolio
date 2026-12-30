@@ -316,28 +316,6 @@ pre {
   margin-top: 8px;
   color: #443975;
 }
-.bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 5%;
-  height: 175px;
-  justify-content: space-around;
-}
-.bars > div {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-}
-.bars small {
-  font-size: 11px;
-  white-space: nowrap;
-}
-.bars i {
-  width: 20px;
-  border-radius: 5px;
-  background: linear-gradient(#ae9ff6, #7561cc);
-}
 .rank {
   margin-top: 10px;
   display: flex;
@@ -390,15 +368,8 @@ pre {
   .suggestions b {
     font-size: 14px;
   }
-  .bars {
-    gap: 0;
-  }
 }
 @media (max-height: 810px) and (min-width: 701px) {
-  .scene {
-    width: 260px;
-    margin-bottom: 6px;
-  }
   .welcome {
     padding: 4px 0 20px;
   }
@@ -510,10 +481,6 @@ pre {
   }
   .welcome {
     padding: 10px 0 22px;
-  }
-  .scene {
-    width: 244px;
-    margin-bottom: 10px;
   }
   .welcome h1 {
     font-size: 28px;
@@ -703,9 +670,6 @@ pre {
 @media (max-width: 380px) {
   .header-user span {
     display: none;
-  }
-  .scene {
-    width: 200px;
   }
   .welcome h1 {
     font-size: 25px;

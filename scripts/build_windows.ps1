@@ -1,8 +1,8 @@
 $ErrorActionPreference="Stop"
 Set-Location (Split-Path -Parent $PSScriptRoot)
 $target=Join-Path (Get-Location) "dist\CampusFolio"
-if ((Test-Path -LiteralPath (Join-Path $target "data")) -or (Test-Path -LiteralPath (Join-Path $target ".env"))) {
-    throw "Build output contains application data or .env. Preserve it in a different directory before packaging."
+if (@("data", ".env", "private", "admin.local.json") | Where-Object {Test-Path -LiteralPath (Join-Path $target $_)}) {
+    throw "Build output contains application data or local credentials. Preserve it in a different directory before packaging."
 }
 $python=Join-Path (Get-Location) ".venv\Scripts\python.exe"
 if (!(Test-Path $python)) {throw "Create a Python 3.12 venv and install requirements-dev.txt first."}

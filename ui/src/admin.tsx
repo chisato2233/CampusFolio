@@ -9,8 +9,12 @@ import {
   Trash2,
   Plus,
   Check,
-  KeyRound,
-  ArrowRight,
+  Search,
+  SlidersHorizontal,
+  ShieldCheck,
+  UserRound,
+  X,
+  Activity,
 } from "lucide-react";
 import {
   api,
@@ -28,6 +32,7 @@ import {
   modes,
 } from "./api";
 import { Library } from "./library";
+import { Metrics, Overview, pct } from "./analytics";
 import { Loading, ErrorText, Empty, Modal } from "./common";
 type Props = {
   revision: number;
@@ -96,15 +101,21 @@ export default function Admin(p: Props) {
   };
   return (
     <div className="scroll">
-      <div className="page">
-        <div className="between">
+      <div className="page admin-page">
+        <div className="between admin-head">
           <h1>管理工作台</h1>
-          <button className="line" disabled={running} onClick={p.refresh}>
-            <RefreshCw className={running ? "spin" : ""} />
-            {tab === 2 ? "重新评测" : "刷新"}
-          </button>
+          <div className="buttons">
+            <span className="system-mode">
+              <Activity />
+              {p.session.ai ? "已配置 DeepSeek" : "资料检索"}
+            </span>
+            <button className="line" disabled={running} onClick={p.refresh}>
+              <RefreshCw className={running ? "spin" : ""} />
+              {tab === 2 ? "重新评测" : "刷新"}
+            </button>
+          </div>
         </div>
-        <div className="tabs">
+        <div className="tabs" role="group" aria-label="管理功能">
           {(
             [
               ["数据概览", ChartColumn],
@@ -117,6 +128,7 @@ export default function Admin(p: Props) {
             <button
               className={tab === i ? "on" : ""}
               key={i}
+              aria-pressed={tab === i}
               onClick={() => select(i)}
             >
               <I />
@@ -125,147 +137,27 @@ export default function Admin(p: Props) {
           ))}
         </div>
         <ErrorText text={err} />
-        {tab === 0 && stats ? (
-          <Overview
-            stats={stats}
-            session={p.session}
-            account={p.account}
-            change={select}
-          />
-        ) : tab === 1 && lib ? (
-          <Library manage lib={lib} {...p} />
-        ) : tab === 2 && cases && lib ? (
-          <Checks rows={cases} lib={lib} act={act} notify={p.notify} />
-        ) : tab === 3 && review ? (
-          <Review rows={review} filter={filter} change={change} act={act} />
-        ) : tab === 4 && users ? (
-          <People users={users} act={act} me={p.session.user!.id} />
-        ) : (
-          !err && <Loading />
-        )}
-      </div>
-    </div>
-  );
-}
-function Metrics({ data }: { data: (string | number)[][] }) {
-  return (
-    <div className="metrics">
-      {data.map(([l, v]) => (
-        <div className="card" key={l}>
-          <small>{l}</small>
-          <b>{v}</b>
-        </div>
-      ))}
-    </div>
-  );
-}
-const pct = (n: number, d: number) =>
-  d ? ((n / d) * 100).toFixed(1) + "%" : "—";
-function Overview({
-  stats: s,
-  session,
-  account,
-  change,
-}: {
-  stats: Stats;
-  session: Session;
-  account: () => void;
-  change: (i: number) => void;
-}) {
-  const dates = Array.from({ length: 7 }, (_, i) =>
-    new Date(Date.now() + 8 * 3600000 - (6 - i) * 86400000)
-      .toISOString()
-      .slice(0, 10),
-  );
-  const max = Math.max(1, ...s.days.map((r) => r.n));
-  return (
-    <div className="stack">
-      <Metrics
-        data={[
-          ["累计问答", s.total],
-          ["依据不足", s.refused],
-          ["平均检索耗时", s.search_ms === null ? "—" : s.search_ms + " ms"],
-          ["已评价满意度", pct(s.good, s.good + s.bad)],
-        ]}
-      />
-      <small>
-        当前留存记录中，{s.good} 次有帮助，{s.bad}{" "}
-        次需改进。满意度仅统计已评价记录。删除会话或清理临时访客后会重新统计。
-      </small>
-      <div className="grid2">
-        <div className="card">
-          <h3>近七天提问</h3>
-          <div className="bars">
-            {dates.map((day) => {
-              const n = s.days.find((r) => r.day === day)?.n || 0;
-              return (
-                <div key={day}>
-                  <small>{n}</small>
-                  <i style={{ height: Math.max(2, (n / max) * 95) + "px" }} />
-                  <small>{day.slice(5)}</small>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-        <div className="card">
-          <h3>高频问题</h3>
-          {s.hot.map((q, i) => (
-            <div className="rank" key={i}>
-              <span>{i + 1}</span>
-              <p>{q.question}</p>
-              <b>{q.n}</b>
-            </div>
-          ))}
-          {!s.hot.length && <Empty>等待第一条提问</Empty>}
-        </div>
-        <div className="card stack">
-          <h3>服务与知识库</h3>
-          <p>
-            已生效 {s.documents} 份资料，{s.blocks} 个片段，{s.people}{" "}
-            个正式账号。平均回答耗时 {s.ms ?? "—"} ms。
-          </p>
-          <p>
-            {session.model} · {session.ai ? "已配置密钥" : "未配置密钥"} ·
-            提示词 {s.prompt}
-            <br />
-            模型生成 {s.ai} 次，回退摘录 {s.fallback} 次。
-          </p>
-          {session.local && (
-            <button className="line" onClick={account}>
-              <KeyRound />
-              账号与模型配置
-            </button>
+        <div className="admin-content" key={tab} aria-busy={running}>
+          {tab === 0 && stats ? (
+            <Overview
+              stats={stats}
+              session={p.session}
+              account={p.account}
+              change={select}
+            />
+          ) : tab === 1 && lib ? (
+            <Library manage lib={lib} {...p} />
+          ) : tab === 2 && cases && lib ? (
+            <Checks rows={cases} lib={lib} act={act} notify={p.notify} />
+          ) : tab === 3 && review ? (
+            <Review rows={review} filter={filter} change={change} act={act} />
+          ) : tab === 4 && users ? (
+            <People users={users} act={act} me={p.session.user!.id} />
+          ) : (
+            !err && <Loading />
           )}
         </div>
-        <div className="card stack">
-          <h3>质量管理</h3>
-          <p>
-            先标注预期资料和关键词，再检查前三个片段是否覆盖正确依据。对没有依据的提问，单独检查拒答结果。
-          </p>
-          <button className="line" onClick={() => change(2)}>
-            检索评测
-            <ArrowRight />
-          </button>
-          <button className="line" onClick={() => change(3)}>
-            复核未回答与负面反馈
-            <ArrowRight />
-          </button>
-        </div>
       </div>
-      <section className="card">
-        <h3>操作审计 · 最近 80 条</h3>
-        <div className="audit">
-          {s.events.map((e) => (
-            <div key={e.id}>
-              <small>{when(e.created)}</small>
-              <b>{e.actor}</b>
-              <span>{e.action}</span>
-              <span>{e.target}</span>
-            </div>
-          ))}
-        </div>
-      </section>
     </div>
   );
 }
@@ -283,11 +175,13 @@ function Checks({
   const [add, show] = useState(false),
     [err, error] = useState(""),
     [no, refuse] = useState(false);
+  const [missedOnly, missed] = useState(false);
   const pos = rows.filter((r) => !r.rejection),
     neg = rows.filter((r) => r.rejection);
   return (
     <div className="stack">
       <Metrics
+        evaluation
         data={[
           ["标注样例", rows.length],
           [
@@ -314,39 +208,58 @@ function Checks({
           添加样例
         </button>
       </div>
-      {rows.map((r) => (
-        <div key={r.id} className="card">
-          <div className="between">
-            <b>{r.question}</b>
-            <div className="buttons">
-              <span className={"tag " + (r.hit ? "" : "warn")}>
-                {r.hit ? "通过" : "待检查"}
-              </span>
-              <button
-                className="icon"
-                aria-label="删除样例"
-                onClick={() =>
-                  window.confirm("删除此样例？") &&
-                  act("cases/" + r.id, "DELETE").catch((e) =>
-                    notify(message(e)),
-                  )
-                }
-              >
-                <Trash2 />
-              </button>
+      <div className="between">
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={missedOnly}
+            onChange={(e) => missed(e.target.checked)}
+          />
+          只看待检查（{rows.filter((r) => !r.hit).length}）
+        </label>
+      </div>
+      {missedOnly && rows.every((r) => r.hit) && (
+        <Empty>没有待检查的样例</Empty>
+      )}
+      {!missedOnly && rows.length === 0 && (
+        <Empty>添加样例后即可开始评测</Empty>
+      )}
+      {rows
+        .filter((r) => !missedOnly || !r.hit)
+        .map((r) => (
+          <div key={r.id} className="card">
+            <div className="between">
+              <b>{r.question}</b>
+              <div className="buttons">
+                <span className={"tag " + (r.hit ? "" : "warn")}>
+                  {r.hit ? "通过" : "待检查"}
+                </span>
+                <button
+                  className="icon"
+                  aria-label="删除样例"
+                  onClick={() =>
+                    window.confirm("删除此样例？") &&
+                    act("cases/" + r.id, "DELETE").catch((e) =>
+                      notify(message(e)),
+                    )
+                  }
+                >
+                  <Trash2 />
+                </button>
+              </div>
             </div>
+            <p>
+              预期 ·{" "}
+              {r.rejection
+                ? "拒答"
+                : (r.title || "文档已删除") +
+                  (r.needle ? " / " + r.needle : "")}
+              　首位 · {r.actual}
+              {r.rank ? "　命中第 " + r.rank + " 位" : ""}
+            </p>
+            <small>{r.evidence}</small>
           </div>
-          <p>
-            预期 ·{" "}
-            {r.rejection
-              ? "拒答"
-              : (r.title || "文档已删除") + (r.needle ? " / " + r.needle : "")}
-            　首位 · {r.actual}
-            {r.rank ? "　命中第 " + r.rank + " 位" : ""}
-          </p>
-          <small>{r.evidence}</small>
-        </div>
-      ))}
+        ))}
       {add && (
         <Modal title="添加检索样例" close={() => show(false)}>
           <form
@@ -500,21 +413,75 @@ function People({
   act: Action;
   me: number;
 }) {
+  const [query, find] = useState("");
+  const [role, limit] = useState("all");
+  const matches = users.filter(
+    (u) =>
+      (role === "all" ||
+        (role === "disabled" ? !u.enabled : u.role === role)) &&
+      [u.name, u.username, u.department].some((part) =>
+        part.toLowerCase().includes(query.trim().toLowerCase()),
+      ),
+  );
   const [user, select] = useState<User>(),
     [err, error] = useState("");
   return (
     <div className="stack">
-      <p>修改权限后，该用户需重新登录。管理员可查看和管理所有资料。</p>
-      {users.map((u) => (
-        <div className="card between" key={u.id}>
-          <div>
-            <b>
-              {u.name} · @{u.username}
-            </b>
-            <small>
-              {roles[u.role]} · {u.department || "未分配部门"} ·{" "}
-              {u.enabled ? "已启用" : "已停用"}
-            </small>
+      <div className="between">
+        <div>
+          <h3>成员管理 · {users.length}</h3>
+          <p>修改权限后该成员需要重新登录。管理员可维护所有资料。</p>
+        </div>
+        <span className="admin-count">
+          <ShieldCheck />
+          {users.filter((u) => u.role === "admin" && u.enabled).length}{" "}
+          位在用管理员
+        </span>
+      </div>
+      <div className="filters member-filter">
+        <div className="search">
+          <Search />
+          <input
+            value={query}
+            onChange={(e) => find(e.target.value)}
+            aria-label="查找成员"
+            placeholder="搜索姓名、账号或部门"
+          />
+          {query && (
+            <button
+              className="icon"
+              aria-label="清空查找"
+              onClick={() => find("")}
+            >
+              <X />
+            </button>
+          )}
+        </div>
+        <select
+          value={role}
+          onChange={(e) => limit(e.target.value)}
+          aria-label="筛选成员"
+        >
+          <option value="all">全部成员</option>
+          <option value="student">学生</option>
+          <option value="admin">管理员</option>
+          <option value="disabled">已停用</option>
+        </select>
+      </div>
+      {!matches.length && <Empty>没有匹配的成员</Empty>}
+      {matches.map((u) => (
+        <div className="card between user-row" key={u.id}>
+          <div className="person">
+            <i>{u.role === "admin" ? <ShieldCheck /> : <UserRound />}</i>
+            <div>
+              <b>
+                {u.name} · @{u.username}
+              </b>
+              <small>
+                {roles[u.role]} · {u.department || "未分配部门"} ·{" "}
+                {u.enabled ? "已启用" : "已停用"}
+              </small>
+            </div>
           </div>
           {me === u.id ? (
             <span className="tag">当前账号</span>
@@ -526,6 +493,7 @@ function People({
                 error("");
               }}
             >
+              <SlidersHorizontal />
               编辑权限
             </button>
           )}

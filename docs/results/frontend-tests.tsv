@@ -1,5 +1,10 @@
 id	file	name	duration_s	result
-U01	flow.test.tsx	guest → ask → source → follow-up → feedback → library	0.4027218	pass
-U02	flow.test.tsx	first run → publish text → inspect dashboard → retrieval regression → live question	0.6518745	pass
-U03	stream.test.ts	UTF-8 and JSON messages can straddle network chunks	0.0174364	pass
-U04	stream.test.ts	interruptions must not look like a saved turn	0.0014434	pass
+U01	flow.test.tsx	guest → ask → source → follow-up → feedback → library	0.4277801	pass
+U02	flow.test.tsx	first run → publish text → inspect dashboard → retrieval regression → live question	0.9803508	pass
+U03	stream.test.ts	UTF-8 and JSON messages can straddle network chunks	0.0187588	pass
+U04	stream.test.ts	interruptions must not look like a saved turn	0.0012905	pass
+U05	flow.test.tsx	guest controls, preferences, registration, change password, student permissions and logout	0.8675708	pass
+U06	flow.test.tsx	admin uses the shared login, can configure the model and return to the dashboard	0.6137897	pass
+U07	folio.test.tsx	perspective, turning and tilt produce finite paths in both palettes	0.0252407	pass
+U08	folio.test.tsx	horizontal swipe turns one group, vertical gesture leaves the page scrollable	0.050451	pass
+U09	folio.test.tsx	late recommendations replace a static cover with a painted interactive canvas, respecting paused motion	0.0106866	pass

@@ -8,7 +8,9 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 out = Path("dist")
 dist = Path("dist/CampusFolio")
-if not dist.is_dir() or (dist / "data").exists() or (dist / ".env").exists():
+if not dist.is_dir() or any(
+    (dist / name).exists() for name in ("data", ".env", "private", "admin.local.json")
+):
     raise RuntimeError("Package only a clean build, never runtime data or keys.")
 # Some Python distributions load a public certificate rejection list from
 # beside ssl.py. Keep that policy intact in the frozen runtime as well.
@@ -32,6 +34,9 @@ dist.joinpath("使用前请读.txt").write_text(
 08  退出请在服务窗口按 Ctrl+C。停止后备份整个 data 目录。重装时保留 data 与 .env，切勿把运行数据放到公开仓库。
 09  默认仅本机访问。手机访问须另行配置可信网络及 HTTPS。管理员可以复核问答，不要输入个人隐私。请勿将开发服务直接开放到公网。
 10  如端口被占用，先检查是否已启动，或在 .env 中修改 CAMPUS_PORT，重启后以窗口给出的网址为准。若浏览器未自动打开，手动复制地址访问。
+
+11  点击首页的立体书或左右滑动可换一组问题。键盘选中书本后可用左右键翻页，按 / 聚焦输入。右上角可切换深色或减少动画。
+12  管理员与学生共用登录入口。首次设置后可注册学生账号。访客对话在登录或注册后清除。请勿在多人共用的电脑上保留登录状态。
 
 本软件未作数字签名，不属于学校官方服务。系统内置资料均为公开来源的整理要点，不能替代校方正式文件。
 公开源码及测试说明：https://github.com/chisato2233/CampusFolio
@@ -73,7 +78,9 @@ with ZipFile(dest, "w", compression=ZIP_DEFLATED, compresslevel=6) as z:
                     and f != dist / "_internal" / "certifi" / "cacert.pem"
                     and not (reject.is_file() and f == dist / "_internal" / reject.name)
                 )
-                or f.name == ".env"
+                or f.name in {".env", "admin.local.json"}
+                or f.name.endswith((".local", ".db-wal", ".db-shm"))
+                or "private" in f.relative_to(dist).parts
                 or f.is_symlink()
             ):
                 raise ValueError("Unexpected file: " + str(f))

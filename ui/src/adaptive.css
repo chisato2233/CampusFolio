@@ -1,0 +1,338 @@
+@media (min-width: 901px) {
+  .sidebar {
+    animation: appear 0.32s ease-out;
+  }
+}
+@media (max-width: 1150px) {
+  .sidebar {
+    width: 238px;
+    padding-inline: 12px;
+    margin-left: 12px;
+  }
+  .brand span {
+    font-size: 11px;
+  }
+  header {
+    padding: 0 20px;
+  }
+  .suggestions button {
+    padding-inline: 13px;
+    gap: 10px;
+  }
+  .welcome,
+  .thread-inner,
+  .dock {
+    width: min(780px, calc(100% - 54px));
+  }
+}
+@media (max-height: 830px) and (min-width: 701px) {
+  header {
+    height: 64px;
+  }
+  .welcome {
+    padding-bottom: 19px;
+  }
+  .folio {
+    width: clamp(236px, 38vh, 330px);
+    margin-bottom: 1px;
+  }
+  .welcome h1 {
+    font-size: 35px;
+  }
+  .welcome .composer {
+    padding: 16px 16px 12px 20px;
+  }
+  .welcome .composer textarea {
+    min-height: 41px;
+  }
+  .lead {
+    margin: 7px 0 23px;
+  }
+  .ideas {
+    margin-top: 22px;
+  }
+  .ideabar {
+    margin-bottom: 9px;
+  }
+  .suggestions button {
+    padding: 12px 14px;
+  }
+  .footnote {
+    padding: 11px 5px 15px;
+  }
+}
+@media (max-height: 675px) and (min-width: 701px) {
+  .folio {
+    width: 216px;
+  }
+  .welcome {
+    padding-bottom: 5px;
+  }
+  .welcome h1 {
+    font-size: 30px;
+  }
+  .ideas {
+    margin-top: 14px;
+  }
+  .lead {
+    margin: 5px 0 15px;
+  }
+}
+@media (max-width: 900px) {
+  .sidebar {
+    width: min(300px, 88%);
+    margin: 8px 0 8px 8px;
+    background: linear-gradient(160deg, #ffffffed, #f0effff2);
+    padding: 0 15px max(14px, env(safe-area-inset-bottom));
+    border-radius: 21px;
+    transition:
+      transform 0.31s var(--ease),
+      visibility 0s linear 0.31s;
+  }
+  .menu-open .sidebar {
+    transition-delay: 0s;
+  }
+  header {
+    height: 64px;
+    padding: 0 16px;
+    gap: 9px;
+  }
+  .rowtools {
+    background: none;
+  }
+  .brand span {
+    font-size: 13px;
+  }
+  .mobile-new {
+    color: var(--ink);
+  }
+}
+@media (max-width: 700px) {
+  header {
+    height: 59px;
+    padding: 0 11px;
+    gap: 6px;
+  }
+  .school {
+    white-space: nowrap;
+  }
+  .preferences {
+    padding: 2px;
+  }
+  .preferences .icon {
+    height: 28px;
+    min-height: 28px;
+    width: 28px;
+  }
+  .preferences svg {
+    width: 15px;
+    height: 15px;
+  }
+  .line.account-top,
+  .header-user {
+    font-size: 13px;
+    gap: 5px;
+    min-height: 34px;
+    white-space: nowrap;
+  }
+  .line.account-top {
+    padding: 6px 12px;
+  }
+  .header-user {
+    max-width: 108px;
+    padding: 3px 7px 3px 3px;
+  }
+  .header-user i {
+    height: 26px;
+    width: 26px;
+  }
+  .header-user > svg {
+    display: none;
+  }
+  .welcome,
+  .thread-inner,
+  .dock {
+    width: calc(100% - 36px);
+  }
+  .folio {
+    width: min(90%, 36dvh, 330px);
+    margin: 0 auto 6px;
+  }
+  .welcome {
+    padding: 8px 0 22px;
+  }
+  .welcome h1 {
+    font-size: clamp(26px, 7.1vw, 32px);
+  }
+  .lead {
+    font-size: 13px;
+    letter-spacing: 0;
+    margin: 8px 0 23px;
+  }
+  .composer {
+    padding: 16px 14px 12px;
+    border-radius: 21px;
+  }
+  .composer textarea {
+    min-height: 52px;
+    font-size: 16px;
+  }
+  .controls {
+    margin-top: 7px;
+  }
+  .send {
+    height: 39px;
+    width: 39px;
+    border-radius: 13px;
+  }
+  .shortcut {
+    display: none;
+  }
+  .ideas {
+    margin-top: 24px;
+  }
+  .ideabar {
+    margin: 0 2px 9px;
+    font-size: 14px;
+  }
+  .ideabar button {
+    font-size: 13px;
+  }
+  .suggestions {
+    gap: 10px;
+  }
+  .suggestions button {
+    padding: 13px 12px;
+    border-radius: 15px;
+  }
+  .suggestions button b {
+    font-size: 14px;
+  }
+  .suggestions small {
+    left: 48px;
+    top: 17px;
+  }
+  .footnote {
+    padding: 12px 6px max(14px, env(safe-area-inset-bottom));
+    font-size: 11px;
+  }
+  .answer {
+    padding: 16px;
+    border-radius: 6px 19px 19px;
+  }
+  .thread-inner {
+    padding-top: 9px;
+  }
+  .exchange {
+    gap: 17px;
+    margin-bottom: 20px;
+  }
+  .reply {
+    line-height: 1.88;
+  }
+  .dock .composer {
+    padding: 12px 12px 10px 14px;
+  }
+  .dock .footnote {
+    padding-block: 8px max(10px, env(safe-area-inset-bottom));
+  }
+  .toast {
+    bottom: max(58px, env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 380px) {
+  header {
+    padding-inline: 6px;
+    gap: 3px;
+  }
+  .mobile-new {
+    display: none;
+  }
+  .line.account-top {
+    padding: 6px 10px;
+  }
+  .welcome,
+  .thread-inner,
+  .dock {
+    width: calc(100% - 28px);
+  }
+  .lead {
+    font-size: 12px;
+  }
+  .suggestions button {
+    padding: 10px 9px;
+  }
+  .suggestions button b {
+    font-size: 13px;
+  }
+  .suggestions small {
+    left: 43px;
+    top: 14px;
+  }
+  .footnote:before {
+    display: none;
+  }
+}
+@media (max-width: 700px) and (max-height: 740px) {
+  .folio {
+    width: 215px;
+    margin-bottom: 3px;
+  }
+  .welcome {
+    padding: 3px 0 13px;
+  }
+  .lead {
+    margin: 6px 0 18px;
+  }
+  .ideas {
+    margin-top: 16px;
+  }
+  .composer textarea {
+    min-height: 44px;
+  }
+  .suggestions button {
+    padding-block: 9px;
+  }
+  .suggestions small {
+    top: 13px;
+  }
+  .suggestions i {
+    margin-bottom: 5px;
+  }
+}
+@media (pointer: coarse) {
+  .shortcut {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after,
+  dialog::backdrop {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+:root[data-motion="still"] *,
+:root[data-motion="still"] *::before,
+:root[data-motion="still"] *::after,
+:root[data-motion="still"] dialog::backdrop {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+@media (forced-colors: active) {
+  .welcome h1 span {
+    color: CanvasText;
+  }
+  button,
+  input,
+  select,
+  textarea,
+  .composer,
+  .answer {
+    border: 1px solid ButtonText;
+  }
+}

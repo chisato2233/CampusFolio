@@ -129,6 +129,7 @@ test("first run → publish text → inspect dashboard → retrieval regression 
   fill(dialog.getByLabelText("显示名称"), "资料管理员");
   fill(dialog.getByLabelText("账号"), "demo-admin");
   fill(dialog.getByLabelText("密码"), "test-account-only");
+  fill(dialog.getByLabelText("确认密码"), "test-account-only");
   fireEvent.click(dialog.getByText("创建并登录"));
   await see("管理工作台");
   click("管理工作台");
@@ -161,5 +162,149 @@ test("first run → publish text → inspect dashboard → retrieval regression 
   click("管理工作台");
   await see("高频问题");
   capture("dashboard");
+  cleanup();
+}, 15000);
+async function asGuest() {
+  const session = await (await fetch("/api/session")).json();
+  if (session.needs_setup) {
+    await fetch("/api/auth/setup", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Campus": "1" },
+      body: JSON.stringify({
+        name: "资料管理员",
+        username: "demo-admin",
+        password: "test-account-only",
+      }),
+    });
+  }
+  await fetch("/api/logout", { method: "POST", headers: { "X-Campus": "1" } });
+}
+
+const accountDialog = () => within(screen.getByRole("dialog"));
+
+test("guest controls, preferences, registration, change password, student permissions and logout", async () => {
+  await asGuest();
+  render(<Root />);
+  await see("登录 / 注册");
+  await see("图书馆可以借多少本书？");
+  capture("guest");
+  fireEvent.keyDown(document, { key: "/" });
+  expect(document.activeElement).toBe(screen.getByLabelText("输入问题"));
+  const toggle = (label: string) =>
+    fireEvent.click(screen.getByLabelText(label));
+  toggle("切换深色模式");
+  expect(document.documentElement.dataset.theme).toBe("night");
+  toggle("暂停界面动效");
+  expect(document.documentElement.dataset.motion).toBe("still");
+  toggle("开启界面动效");
+  toggle("切换浅色模式");
+  const book = screen.getByLabelText("翻动书页，换一组问题");
+  fireEvent.keyDown(book, { key: "ArrowLeft" });
+  await see("综合测评的智育占比是多少？");
+  fireEvent.keyDown(book, { key: "ArrowRight" });
+  await see("图书馆可以借多少本书？");
+  toggle("翻动书页，换一组问题");
+  await see("国家助学金分哪几档？");
+  click("换一组");
+  await see("综合测评的智育占比是多少？");
+  fill(screen.getByLabelText("输入问题"), "还没发出的访客问题");
+  click("登录 / 注册");
+  await see("账号登录");
+  capture("login");
+  click("以访客身份继续");
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.getByDisplayValue("还没发出的访客问题")).toBeDefined();
+  click("登录 / 注册");
+  click("学生注册");
+  capture("signup");
+  const f = accountDialog();
+  fill(f.getByLabelText("显示名称"), "演示同学");
+  fill(f.getByLabelText("账号"), "bad space");
+  fill(f.getByLabelText("密码"), "student-test-pass");
+  fill(f.getByLabelText("确认密码"), "different-pass");
+  click("注册并登录");
+  await see(/账号需为/);
+  fill(f.getByLabelText("账号"), "student01");
+  click("注册并登录");
+  await see(/两次输入的密码不一致/);
+  toggle("显示密码");
+  expect(f.getByLabelText("密码").getAttribute("type")).toBe("text");
+  toggle("隐藏密码");
+  fill(f.getByLabelText("确认密码"), "student-test-pass");
+  click("注册并登录");
+  await see("学生账号已创建");
+  expect(screen.queryByDisplayValue("还没发出的访客问题")).toBeNull();
+  expect(screen.queryByText("管理工作台")).toBeNull();
+  expect((await fetch("/api/admin/users")).status).toBe(403);
+  fireEvent.click(screen.getByRole("button", { name: /学生$/ }));
+  await see("修改密码");
+  capture("profile");
+  click("修改密码");
+  fill(freshField("原密码"), "student-test-pass");
+  fill(freshField("新密码"), "new-student-test-pass");
+  fill(freshField("确认新密码"), "new-student-test-pass");
+  click("确认修改");
+  await see(/密码已更新/);
+  click("退出登录");
+  await see("登录 / 注册");
+  click("登录 / 注册");
+  fill(freshField("账号"), "student01");
+  fill(freshField("密码"), "student-test-pass");
+  click("登录");
+  await see(/账号或密码不正确/);
+  fill(freshField("密码"), "new-student-test-pass");
+  click("登录");
+  await see("欢迎回来，演示同学");
+  expect(screen.queryByText("管理工作台")).toBeNull();
+  cleanup();
+}, 20000);
+
+const freshField = (name: string) => accountDialog().getByLabelText(name);
+
+test("admin uses the shared login, can configure the model and return to the dashboard", async () => {
+  await asGuest();
+  render(<Root />);
+  await see("登录 / 注册");
+  click("登录 / 注册");
+  fill(freshField("账号"), "demo-admin");
+  fill(freshField("密码"), "test-account-only");
+  click("登录");
+  await see("管理工作台");
+  click("管理工作台");
+  await see("高频问题");
+  const day = screen.getAllByRole("button", { name: /次提问$/ })[6];
+  fireEvent.click(day);
+  expect(day.getAttribute("aria-pressed")).toBe("true");
+  fill(screen.getByLabelText("筛选审计记录"), "不存在的审计记录");
+  await see("没有匹配的记录");
+  fireEvent.click(screen.getByLabelText("清空筛选"));
+  expect(screen.queryByText("没有匹配的记录")).toBeNull();
+  click("账号与模型配置");
+  await see("连接 DeepSeek");
+  expect(screen.getByLabelText("DeepSeek API Key").getAttribute("type")).toBe(
+    "password",
+  );
+  click("保存本次配置");
+  await see("已关闭本次运行的模型");
+  expect(screen.getByText("高频问题")).toBeDefined();
+  click("用户权限");
+  await see("当前账号");
+  capture("people");
+  fill(screen.getByLabelText("查找成员"), "DEMO-ADMIN");
+  expect(screen.getByText("当前账号")).toBeDefined();
+  fill(screen.getByLabelText("筛选成员"), "disabled");
+  await see("没有匹配的成员");
+  click("检索评测");
+  await see("前三命中率");
+  fireEvent.click(screen.getByLabelText(/只看待检查/));
+  await see("没有待检查的样例");
+  await fetch("/api/logout", { method: "POST", headers: { "X-Campus": "1" } });
+  fireEvent(
+    window,
+    new StorageEvent("storage", { key: "folio.session", newValue: "updated" }),
+  );
+  await see("登录 / 注册");
+  expect(screen.queryByText("管理工作台")).toBeNull();
+  expect(screen.queryByText("前三命中率")).toBeNull();
   cleanup();
 }, 15000);

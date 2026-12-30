@@ -547,13 +547,6 @@ header {
   flex: none;
   padding: 14px 0 38px;
 }
-.scene {
-  width: clamp(265px, 36vw, 385px);
-  height: auto;
-  display: block;
-  max-width: 96%;
-  margin: 0 0 12px;
-}
 .welcome h1 {
   font-size: clamp(30px, 3vw, 40px);
   letter-spacing: 1px;

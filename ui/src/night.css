@@ -1,0 +1,273 @@
+/* Night palette. Keep readable surfaces behind citations and forms. */
+:root[data-theme="night"] {
+  color-scheme: dark;
+  --ink: #f1f1ff;
+  --muted: #b6bfdc;
+  --accent: #c2b4ff;
+  --light: #3b385e;
+  --rule: rgba(182, 194, 255, 0.2);
+  --soft: #2a2c48;
+  --glass: rgba(35, 40, 69, 0.68);
+  --glass-strong: rgba(43, 48, 79, 0.91);
+  --glass-edge: rgba(206, 221, 255, 0.15);
+  --shadow: 0 9px 24px -8px #02041247;
+  --lift: 0 14px 36px -8px #02010e6b;
+  --inner-light: inset 0 1px 1px #ffffff0a;
+  --wash: linear-gradient(135deg, #131528, #191a32 52%, #0f182c);
+  --cta: linear-gradient(110deg, #7864e5, #6554db);
+  background: #171a31;
+}
+[data-theme="night"] .sky {
+  background:
+    radial-gradient(ellipse at 92% 2%, #005e7f42, transparent 50%),
+    radial-gradient(ellipse at 16% 20%, #462c7a8c, transparent 54%),
+    radial-gradient(ellipse at 76% 93%, #44296045, transparent 47%);
+}
+[data-theme="night"] .sky i {
+  opacity: 0.23;
+}
+[data-theme="night"] .sky:after {
+  opacity: 0.8;
+}
+[data-theme="night"] .sidebar {
+  background: linear-gradient(145deg, #242443bd, #171e35b0);
+}
+[data-theme="night"]
+  :is(
+    .lead,
+    .ideabar,
+    .chat-list .chatname,
+    .brand span,
+    nav button,
+    .account,
+    .icon,
+    .preferences .icon,
+    .line,
+    .page p,
+    .note,
+    label,
+    .segmented button,
+    .tabs button,
+    .rank,
+    .eyeline,
+    .identity-art p,
+    .auth-title p,
+    .footnote,
+    .chat-list .empty
+  ) {
+  color: var(--muted);
+}
+[data-theme="night"]
+  :is(
+    .welcome h1,
+    .account b,
+    .line:hover,
+    .identity-main label,
+    .chatname:hover,
+    .tabs button.on,
+    .model,
+    .segmented button.on,
+    .card h3,
+    .metrics b
+  ) {
+  color: var(--ink);
+}
+[data-theme="night"] .welcome h1 span {
+  background-image: linear-gradient(105deg, #ccabff, #aaaafa 56%, #7bdbff);
+}
+[data-theme="night"] nav button.selected {
+  background: linear-gradient(105deg, #58479e88, #493c8257);
+  color: #d5cbff;
+}
+[data-theme="night"] nav button small {
+  background: #c7c2ff17;
+}
+[data-theme="night"]
+  :is(
+    nav button:not(.selected):hover,
+    .account:hover,
+    .header-user:hover,
+    .chat-list > div:is(:hover, .picked),
+    .textbtn:hover,
+    .icon:hover
+  ) {
+  background-color: #b9baff14;
+  color: var(--ink);
+}
+[data-theme="night"] .account-top {
+  background: var(--glass);
+  color: var(--ink);
+}
+[data-theme="night"] .account-top:hover {
+  background: var(--light);
+}
+[data-theme="night"] .rowtools {
+  background: linear-gradient(90deg, transparent, #2b2e49 20%);
+}
+[data-theme="night"] .composer {
+  background: linear-gradient(116deg, #2b2b4de8, #222d4ede);
+  border-color: #bfc8fa45;
+  box-shadow:
+    0 0 0 5px #bec3ff0b,
+    0 22px 45px -16px #06031985;
+}
+[data-theme="night"] .composer:focus-within {
+  border-color: #aea6ff;
+  box-shadow:
+    0 0 0 5px #8379ee24,
+    0 24px 48px -15px #0e0520c9;
+}
+[data-theme="night"] :is(input, textarea)::placeholder {
+  color: #9da6c5;
+}
+[data-theme="night"] .model {
+  background: #514e896b;
+  border-color: #8b85ca3b;
+}
+[data-theme="night"] .model svg {
+  color: var(--accent);
+}
+[data-theme="night"] .model.enabled {
+  background: #494481;
+}
+[data-theme="night"] .tiny-switch {
+  background: #767c97;
+}
+[data-theme="night"] .model.enabled .tiny-switch {
+  background: #917afb;
+}
+[data-theme="night"] .send:disabled {
+  background: #5e5885;
+  color: #d7d6fa;
+}
+[data-theme="night"] :is(.suggestions button, .policy, .card) {
+  background: var(--glass);
+}
+[data-theme="night"]
+  :is(.suggestions button:hover, .policy:hover, .citation:hover) {
+  background: var(--glass-strong);
+  border-color: #b7aaff61;
+}
+[data-theme="night"] .hintarrow {
+  color: var(--muted);
+}
+[data-theme="night"]
+  :is(
+    .account i,
+    .person i,
+    .header-user i,
+    .user-row i,
+    .iris,
+    .peach,
+    .aqua,
+    .blue
+  ) {
+  box-shadow: inset 0 1px 2px #ffffff12;
+}
+[data-theme="night"]
+  :is(.account i, .person i, .header-user i, .user-row i, .iris) {
+  background: linear-gradient(135deg, #52457f, #373464);
+  color: #d2c6ff;
+}
+[data-theme="night"] .aqua {
+  background: #174a4c;
+  color: #79e8d0;
+}
+[data-theme="night"] .blue {
+  background: #283f6f;
+  color: #a9d3ff;
+}
+[data-theme="night"] .peach {
+  background: #523d39;
+  color: #ffca86;
+}
+[data-theme="night"] .bubble {
+  background: #483f78df;
+  color: var(--ink);
+}
+[data-theme="night"] :is(.cite, .citation > span) {
+  background: #493d7a;
+}
+[data-theme="night"] .citation svg {
+  color: var(--muted);
+}
+[data-theme="night"] dialog,
+[data-theme="night"] .sidebar .search {
+  background: #1a1e35f5;
+}
+[data-theme="night"] dialog::backdrop,
+[data-theme="night"] .scrim {
+  background: #07091c85;
+}
+[data-theme="night"] input:not([type="checkbox"]),
+[data-theme="night"] textarea,
+[data-theme="night"] select,
+[data-theme="night"] .drop input::file-selector-button {
+  color: var(--ink);
+  background: var(--glass-strong);
+  border-color: var(--rule);
+}
+[data-theme="night"] :is(.field, .search) input:not([type="checkbox"]),
+[data-theme="night"] .composer textarea {
+  background: transparent;
+}
+[data-theme="night"] :is(.segmented button.on, .tabs .on) {
+  background: #494373;
+}
+[data-theme="night"] .segmented {
+  background: #11142994;
+}
+[data-theme="night"] .parts .highlight {
+  background: #4b3931;
+}
+[data-theme="night"]
+  :is(
+    .parts .highlight small,
+    .identity-main .guest-note,
+    .identity-main .caps
+  ) {
+  color: #ffcf88;
+}
+[data-theme="night"] .tag.off {
+  background: #343854;
+  color: var(--muted);
+}
+[data-theme="night"] :is(.tag.warn, .minus, .error) {
+  background: #512f42;
+  color: #ffc4ba;
+}
+[data-theme="night"] :is(.tag:not(.warn, .off), .plus) {
+  background: #164844;
+  color: #a5f4d5;
+}
+[data-theme="night"] :is(.success) {
+  color: #96ede0;
+}
+[data-theme="night"] .line.danger,
+[data-theme="night"] .danger {
+  color: #ffabc0;
+}
+[data-theme="night"] .line.danger:hover {
+  background: #542c41;
+}
+[data-theme="night"] .drop {
+  background: #282746;
+  border-color: #66639b;
+  color: #d0c5ff;
+}
+[data-theme="night"] .identity-art {
+  background:
+    radial-gradient(ellipse at 0 20%, #6049a675, transparent 61%),
+    radial-gradient(ellipse at 99% 61%, #236f904f, transparent 67%), #202042;
+}
+[data-theme="night"] .entry .modal-head {
+  background: none;
+}
+@media (max-width: 900px) {
+  [data-theme="night"] .sidebar {
+    background: linear-gradient(145deg, #232341fb, #191e35f7);
+  }
+  [data-theme="night"] .rowtools {
+    background: none;
+  }
+}

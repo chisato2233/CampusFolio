@@ -1,0 +1,5 @@
+{
+  "username": "admin",
+  "name": "章阅管理员",
+  "password": "<由本机初始化脚本随机生成>"
+}
