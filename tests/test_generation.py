@@ -102,3 +102,14 @@ def test_validation():
     assert not validated("共 4 门。[1]", refs)
     assert not validated("共 3 门。[0]", refs)
     assert not validated("共 3 门。", refs)
+
+
+def test_provider_transport_initialization_error(app, boss):
+    def unavailable(request):
+        raise FileNotFoundError("missing TLS bundle")
+
+    app.state.transport = httpx.MockTransport(unavailable)
+    app.state.key = "mock-key-for-unit-tests"
+    events = ask(boss, "校内一等奖学金多少钱", ai=True)
+    assert events[-1]["mode"] == "fallback" and "2000" in events[-2]["text"]
+    assert "missing TLS bundle" not in str(events)

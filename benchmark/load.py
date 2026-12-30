@@ -94,6 +94,6 @@ async def run(samples):
 
 if __name__ == "__main__":
     samples = json.loads(Path("app/examples.json").read_text("utf8"))
-    summary=asyncio.run(run(samples))
+    summary = asyncio.run(run(samples))
     Path("results").mkdir(exist_ok=True)
     Path("results/load.json").write_text(json.dumps(summary, indent=2), encoding="utf8")

@@ -216,5 +216,5 @@ def fetch_article(url, hosts):
                 if len(data) > 2500000:
                     raise HTTPException(413, "网页过大，请手动粘贴正文")
         return extract_article(bytes(data))
-    except httpx.HTTPError as exc:
+    except (httpx.HTTPError, OSError) as exc:
         raise HTTPException(502, "官网暂时无法访问，可以手动粘贴正文") from exc

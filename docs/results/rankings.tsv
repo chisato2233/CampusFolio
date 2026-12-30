@@ -1,0 +1,117 @@
+source	query	target_key	bm25_rank	bm25_accepted	vector_rank	vector_accepted	hybrid_rank	hybrid_accepted
+notes	理工科设计型课题得写多少字	paper	1	1	1	1	1	1
+notes	论文的关键词选几个合适	paper	1	1	1	1	1	1
+notes	毕业论文目录列到几级标题	paper	1	1	1	1	1	1
+notes	致谢部分要写几百字	paper	1	1	2	0	1	1
+notes	文后参考文献行距是多少	paper	1	1	1	1	1	1
+notes	毕业设计最后放什么材料	paper	0	0	1	1	1	1
+notes	新生有事赶不上报到要怎么请假	school	1	1	1	1	1	1
+notes	选了课却无故不去考试有什么后果	school	1	1	1	1	1	1
+notes	普通本科最长可以读几年	school	1	1	1	1	1	1
+notes	创业休学后学习年限能延到几年	school	1	1	1	1	1	1
+notes	参军回来还能保留学籍多长时间	school	2	1	1	1	1	1
+notes	哪些情形不能转专业	school	1	1	1	1	1	1
+notes	校内三等奖学金发多少元	merit	1	1	1	1	1	1
+notes	二等校奖按全班多少比例来评	merit	1	1	1	1	1	1
+notes	若不认可校级奖学金初审结果，几天内提出申诉	merit	1	1	1	1	1	1
+notes	毕业年级校级奖学金评选月份	merit	1	1	1	1	1	1
+notes	国奖一年奖励多少钱	national	1	1	1	1	1	1
+notes	国奖和国家励志奖学金可以同时获得吗	inspire	1	1	1	1	1	1
+notes	能申请国家励志奖学金的最低年级	inspire	2	0	3	0	1	1
+notes	上一学年挂科可以拿励志奖学金吗	inspire	1	1	1	1	1	1
+notes	国家助学金有哪些金额档次	grant	1	1	2	1	1	1
+notes	助学金公示会公开我的隐私吗	grant	1	1	1	1	1	1
+notes	在学校做勤工俭学每月上限是几小时	work	1	1	1	1	1	1
+notes	勤工助学的临时岗位时薪下限	work	1	1	1	1	1	1
+notes	孤儿学生做校内固定岗位每月工资是多少	work	1	1	1	1	1	1
+notes	用人单位想招校外勤工助学学生找谁	work	1	1	1	1	1	1
+notes	突发重病导致生活困难能申请哪种补助	relief	1	1	1	1	1	1
+notes	在校期间临时困难补助总共最多领多少次	relief	1	1	1	1	1	1
+notes	综测里的第二课堂权重多大	score	1	1	1	1	1	1
+notes	大学体育算不算智育成绩	score	1	1	1	1	1	1
+notes	十佳班集体何时评选	class	2	1	1	1	1	1
+notes	新成立的班可以参加十佳班集体评选吗	class	1	1	1	1	1	1
+notes	进图书馆需出示什么凭证	library	1	1	1	1	1	1
+notes	一本图书能借多长时间	library	2	1	3	0	1	1
+notes	借来的书过期了要交罚款吗	library	1	1	1	1	1	1
+notes	图书续借要带什么去服务台	library	1	1	1	1	1	1
+notes	图书馆的杂志可以外借吗	library	1	1	1	1	1	1
+notes	办理离校手续前是否要还书	library	1	1	1	1	1	1
+notes	毕业班晚上还要打卡吗	checkin	1	1	1	1	1	1
+notes	外出实习不在校要去哪儿打卡	checkin	1	1	1	1	1	1
+notes	手机坏了没法完成晚间签到怎么办	checkin	2	0	1	1	1	1
+notes	一学期漏签几次会被处理	checkin	1	1	1	1	1	1
+notes	寝室可以用吹风机吗	dorm	2	0	1	1	1	1
+notes	特殊情况想在校外租房该办什么手续	dorm	1	1	1	1	1	1
+notes	能自行移动公寓家具吗	dorm	1	1	1	1	1	1
+notes	在校园吸电子烟首次被发现会怎样	smoke	1	1	1	1	1	1
+notes	在禁烟区吸烟被警告还能评奖吗	smoke	1	1	1	1	1	1
+notes	校内申诉书上需要写什么内容	appeal	1	1	1	1	1	1
+notes	申诉的复查结论一般多久通知	appeal	1	1	1	1	1	1
+notes	留校察看多长时间后能解除	sanction	1	1	1	1	1	1
+notes	处分到期申请解除时交哪些材料	sanction	1	1	1	1	1	1
+notes	开除学籍还能解除吗	sanction	1	1	1	1	1	1
+notes	校园卡去哪里补办		0	0	0	0	0	0
+notes	图书馆自习室有几排座位		0	0	0	0	0	0
+notes	宿舍的空调电费如何结算		0	0	0	0	0	0
+notes	这周食堂有哪些特价菜		0	0	0	0	0	0
+notes	国家助学金用什么银行卡发		0	0	0	0	0	0
+notes	晚间签到的客服电话是什么		0	0	0	0	0	0
+notes	明天校车何时发车		0	0	0	0	0	0
+notes	学位申请的英语四级分数线是多少		0	0	0	0	0	0
+notes	校园网可以绑定几台设备		0	0	0	0	0	0
+notes	今年暑假哪天开始放假		0	0	0	0	0	0
+notes	实验室钥匙丢了怎么办		0	0	0	0	0	0
+notes	写一个计算闰年的函数		0	0	0	0	0	0
+notes	辅导员的电子邮箱是什么		0	0	0	0	0	0
+notes	我上学期的平均绩点多少		0	0	0	0	0	0
+notes	学校有几个游泳池		0	0	0	0	0	0
+notes	校内奖学金的发放银行是哪家		0	0	0	0	0	0
+articles	新生无法如期入学最多请几周的假	school	1	1	2	0	1	1
+articles	休学期满后怎样申请复学	school	1	1	1	1	1	1
+articles	创业休学的最长学习年限是多少年	school	1	1	2	1	1	1
+articles	因病申请休学有次数限制吗	school	1	1	1	1	1	1
+articles	校级三等奖每个人有多少钱	merit	2	0	3	0	1	1
+articles	单项奖设有哪些奖项	merit	1	1	1	1	1	1
+articles	国家奖学金每学年的奖励标准	national	1	1	1	1	1	1
+articles	申请国奖需要满足哪个年级要求	national	1	1	2	0	1	1
+articles	拿了国奖还能获得国家励志奖学金吗	inspire	1	1	1	1	1	1
+articles	励志奖学金申请人要不要家庭经济困难	inspire	1	1	1	1	1	1
+articles	国家助学金分档资助标准分别多少元	grant	1	1	3	0	1	1
+articles	退役士兵在校期间能享受的助学金是多少元	grant	1	1	1	1	1	1
+articles	勤工俭学岗位每周和每月工作时间上限	work	1	1	1	1	1	1
+articles	学校勤工助学的固定岗位每月报酬	work	2	1	1	1	1	1
+articles	校内勤工助学加班按小时怎么计酬	work	1	1	1	1	1	1
+articles	学生因自然灾害影响生活能申请临时补助吗	relief	1	1	1	1	1	1
+articles	临时困难补助在校期间能获得几次	relief	1	1	1	1	1	1
+articles	大学体育课程纳入哪种素质的计算	score	1	1	1	1	1	1
+articles	综合素质测评成绩的计算公式是什么	score	1	1	1	1	2	1
+articles	十佳班集体每年选多少个名额	class	1	1	0	1	1	1
+articles	哪些班级能参评十佳班集体	class	3	1	0	1	3	1
+articles	十佳班集体一般在几月评选	class	0	1	0	1	0	1
+articles	图书逾期有没有罚款	library	1	1	1	1	1	1
+articles	校园图书馆一次最多可以借几册	library	3	1	0	0	1	1
+articles	哪些报刊不允许外借	library	1	1	1	1	1	1
+articles	校外实习时晚上在哪里打卡	checkin	0	0	3	0	2	1
+articles	在校生晚间签到起止时间	checkin	2	1	1	1	1	1
+articles	如果手机故障无法签到怎么补救	checkin	1	1	1	1	1	1
+articles	公寓能否用电水壶烧水	dorm	1	1	1	1	1	1
+articles	在外面租房要不要家长书面申请	dorm	1	1	1	1	1	1
+articles	第二次被发现吸烟会被如何处理	smoke	1	1	1	1	1	1
+articles	校园主干道属于禁烟区吗	smoke	1	1	1	1	1	1
+articles	对处分决定不服向学生申诉处理委员会申诉要在几天内	appeal	0	0	0	0	2	1
+articles	学校受理申诉后什么时候启动复查	appeal	1	1	2	0	1	1
+articles	受到留校察看处分要经过几个月可以申请解除	sanction	1	1	1	1	1	1
+articles	能否申请解除开除学籍的处分	sanction	1	1	2	0	1	1
+articles	今天的天气和空气湿度如何		0	0	0	0	0	0
+articles	校门口哪一路公交车可以到火车站		0	0	0	0	0	0
+articles	食堂午餐供应到几点		0	0	0	0	0	0
+articles	毕业典礼的具体日期是哪天		0	1	0	0	0	1
+articles	学校宿舍网络如何办理宽带套餐		0	0	0	0	0	1
+articles	图书馆周六晚上空调开到几点		0	0	0	0	0	0
+articles	奖学金的到账银行卡需要哪个银行		0	0	0	0	0	0
+articles	如何查询我本人的考试排名		0	0	0	0	0	1
+articles	勤工助学中心最新招聘的网址		0	0	0	0	0	0
+articles	我要看学校体育馆的篮球场价格表		0	0	0	0	0	0
+articles	期末考试当天教学楼有免费停车位吗		0	0	0	0	0	0
+articles	学校快递点的客服电话是多少		0	0	0	0	0	0

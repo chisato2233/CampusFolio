@@ -192,7 +192,7 @@ def ask(data: Question, request: Request, user=Depends(current)):
                 KeyError,
                 IndexError,
                 AttributeError,
-                TimeoutError,
+                OSError,  # includes TimeoutError and unavailable certificate bundles
             ):
                 mode = "fallback"
                 answer = ""

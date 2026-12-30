@@ -58,6 +58,7 @@ class Database:
             db.close()
 
     def init(self, seed=True):
+        from .features import provision
         from .library import add_version
         from .parsing import parse_text
 
@@ -69,6 +70,7 @@ class Database:
             db.close()
         with self.transaction(True) as db:
             if db.execute("SELECT rev FROM meta").fetchone()[0] != 0:
+                provision(db)
                 return
             for cat in ["学业与毕业", "奖助与评优", "校园生活", "权益与纪律", "其他"]:
                 db.execute("INSERT OR IGNORE INTO categories(name) VALUES(?)", (cat,))

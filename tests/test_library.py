@@ -190,3 +190,13 @@ def test_empty_library(tmp_path):
     database.init(False)
     with database.transaction() as db:
         assert not db.execute("select count(*) from documents").fetchone()[0]
+
+
+def test_article_transport_initialization_error(boss, monkeypatch):
+    def unavailable(*args, **kwargs):
+        raise FileNotFoundError("missing TLS bundle")
+
+    monkeypatch.setattr("app.parsing.httpx.stream", unavailable)
+    response = boss.post("/api/admin/import-url", json={"url": "https://www.uwh.edu.cn/item"})
+    assert response.status_code == 502 and "粘贴正文" in response.text
+    assert "missing TLS bundle" not in response.text

@@ -1,5 +1,9 @@
 $ErrorActionPreference="Stop"
 Set-Location (Split-Path -Parent $PSScriptRoot)
+$target=Join-Path (Get-Location) "dist\CampusFolio"
+if ((Test-Path -LiteralPath (Join-Path $target "data")) -or (Test-Path -LiteralPath (Join-Path $target ".env"))) {
+    throw "Build output contains application data or .env. Preserve it in a different directory before packaging."
+}
 $python=Join-Path (Get-Location) ".venv\Scripts\python.exe"
 if (!(Test-Path $python)) {throw "Create a Python 3.12 venv and install requirements-dev.txt first."}
 Push-Location ui
@@ -12,3 +16,6 @@ try {
 & $python -m PyInstaller --noconfirm --clean --onedir --name CampusFolio --add-data "ui/dist;ui/dist" --add-data "app/schema.sql;app" --add-data "app/samples.json;app" --add-data "app/examples.json;app" --collect-all pwdlib --collect-all argon2 --collect-all _argon2_cffi_bindings --hidden-import uvicorn.loops.asyncio --hidden-import uvicorn.protocols.http.h11_impl --hidden-import uvicorn.lifespan.on run.py
 if($LASTEXITCODE){throw "Python packaging failed"}
 Copy-Item -LiteralPath .env.example -Destination dist\CampusFolio\.env.example
+
+& $python scripts\package.py
+if ($LASTEXITCODE){throw "ZIP packaging failed"}

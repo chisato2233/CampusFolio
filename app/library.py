@@ -8,6 +8,7 @@ from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
 from .db import audit, changed, many, now, one, today
+from .features import persist
 from .parsing import Parsed, checked_url
 
 
@@ -135,6 +136,9 @@ def add_version(db, did, version, label, source, parsed: Parsed):
         [(vid, i, p, b) for i, (p, b) in enumerate(parsed.blocks, 1)],
     )
 
+    title = db.execute("SELECT title FROM documents WHERE id=?", (did,)).fetchone()[0]
+    persist(db, vid, title)
+
 
 def check_revision(doc, expected):
     if doc["current_version"] != expected:
@@ -180,6 +184,8 @@ def publish(db, user, m: Meta, parsed: Parsed | None, did=None):
         action = "发布新版本" if parsed else "修改资料设置"
     if parsed:
         add_version(db, did, version, m.label, m.source, parsed)
+    elif old["title"] != m.title:
+        persist(db, old["version_id"], m.title)
     audit(db, user, action, f"#{did} {m.title} V{version}")
     changed(db)
     return require_doc(db, did, user, True)

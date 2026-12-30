@@ -1,0 +1,92 @@
+{
+  "notes": {
+    "gate": {
+      "bm25": {
+        "tp": 48,
+        "tn": 16,
+        "fp": 0,
+        "fn": 4,
+        "precision": 1.0,
+        "recall": 0.9231,
+        "f1": 0.96
+      },
+      "vector": {
+        "tp": 49,
+        "tn": 16,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1.0,
+        "recall": 0.9423,
+        "f1": 0.9703
+      },
+      "hybrid": {
+        "tp": 52,
+        "tn": 16,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "paired_hit1": {
+      "bm25": {
+        "both": 45,
+        "baseline_only": 0,
+        "hybrid_only": 7,
+        "neither": 0
+      },
+      "vector": {
+        "both": 48,
+        "baseline_only": 0,
+        "hybrid_only": 4,
+        "neither": 0
+      }
+    }
+  },
+  "articles": {
+    "gate": {
+      "bm25": {
+        "tp": 33,
+        "tn": 11,
+        "fp": 1,
+        "fn": 3,
+        "precision": 0.9706,
+        "recall": 0.9167,
+        "f1": 0.9429
+      },
+      "vector": {
+        "tp": 27,
+        "tn": 12,
+        "fp": 0,
+        "fn": 9,
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.8571
+      },
+      "hybrid": {
+        "tp": 36,
+        "tn": 9,
+        "fp": 3,
+        "fn": 0,
+        "precision": 0.9231,
+        "recall": 1.0,
+        "f1": 0.96
+      }
+    },
+    "paired_hit1": {
+      "bm25": {
+        "both": 27,
+        "baseline_only": 1,
+        "hybrid_only": 4,
+        "neither": 4
+      },
+      "vector": {
+        "both": 22,
+        "baseline_only": 1,
+        "hybrid_only": 9,
+        "neither": 4
+      }
+    }
+  }
+}
